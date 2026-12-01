@@ -345,8 +345,13 @@
   #lightbox { background: rgba(6, 5, 14, .88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
   #lightbox img { border-radius: var(--r-md); box-shadow: var(--sh-3); animation: popIn .3s var(--ease); }
 
+  /* 배너가 있으면 패널을 버튼 줄 아래로 */
+  @media (min-width: 641px) { body.has-banner .panel { top: 94px; max-height: calc(100% - 114px); } }
   /* 모바일: 패널은 아래에서 올라오는 시트 */
   @media (max-width: 640px) {
+    #btnLook { bottom: 206px; }
+    #joyHint { bottom: 206px; }
+    #toasts { left: 12px; transform: none; width: calc(100% - 136px); }
     .panel { border-radius: var(--r-xl) var(--r-xl) 0 0; animation: sheetUp .35s var(--ease); }
     @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
     #topbar button { height: 40px; min-width: 40px; padding: 0 12px; }
