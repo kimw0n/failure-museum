@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #0d0b1e;
@@ -189,6 +189,175 @@
   #btnBack[hidden], body:not(.touch) #btnBack { display: none; }
   body.touch .panel { padding-bottom: calc(max(20px, env(safe-area-inset-bottom)) + 60px); }
   body.touch .modal { padding-bottom: 72px; }
+
+  /* ================================================================
+     v5 UI 디자인 시스템 — 고딕(Noto Sans KR) · 라운드 · 그림자 · 클릭 애니메이션
+     HUD = 어두운 유리(블러), 대화상자 = 따뜻한 아이보리 카드, 주 동작 = 금색, 공감 = 로즈.
+     (3D 공간 안의 표지판·명패는 박물관 분위기를 위해 기존 글꼴 유지)
+     ================================================================ */
+  :root {
+    --serif: var(--sans);   /* UI에서 명조 사용 안 함 */
+    --sans: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --glass: rgba(22, 20, 38, .72);
+    --glass-strong: rgba(22, 20, 38, .9);
+    --glass-line: rgba(255, 255, 255, .12);
+    --surface: #fffdf8;
+    --surface-2: #f5f0e6;
+    --surface-3: #ece5d6;
+    --ink-strong: #1f1c2c;
+    --ink-muted: #6f697c;
+    --accent: #ecb64e;
+    --accent-hover: #f6c765;
+    --accent-ink: #3a2706;
+    --rose: #e5484d;
+    --rose-hover: #f05a5f;
+    --r-xl: 24px; --r-lg: 18px; --r-md: 14px; --r-sm: 10px; --pill: 999px;
+    --sh-1: 0 1px 2px rgba(12, 10, 30, .12), 0 2px 6px rgba(12, 10, 30, .14);
+    --sh-2: 0 4px 10px rgba(12, 10, 30, .16), 0 12px 28px rgba(12, 10, 30, .24);
+    --sh-3: 0 10px 24px rgba(6, 5, 20, .28), 0 28px 64px rgba(6, 5, 20, .42);
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+  body { font-family: var(--sans); letter-spacing: -.01em; }
+
+  /* ---------- 버튼 공통: 살짝 뜨고, 누르면 들어가고, 물결 ---------- */
+  button { position: relative; overflow: hidden; font-family: var(--sans); font-weight: 600; letter-spacing: -.01em;
+    transition: transform .16s var(--ease), box-shadow .2s var(--ease), background-color .2s, color .2s, border-color .2s, opacity .2s; }
+  button:not(:disabled):hover { transform: translateY(-1px); }
+  button:not(:disabled):active { transform: translateY(0) scale(.95); transition-duration: .08s; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid rgba(236, 182, 78, .7); outline-offset: 2px; }
+  .ripple { position: absolute; border-radius: 50%; pointer-events: none; transform: scale(0); opacity: .45; background: currentColor; animation: ripple .55s var(--ease) forwards; }
+  @keyframes ripple { to { transform: scale(2.6); opacity: 0; } }
+
+  /* ---------- 로딩 ---------- */
+  #loading p { font-family: var(--sans); font-weight: 500; letter-spacing: .02em; }
+  #loading .btn-solemn { margin-top: 4px; }
+
+  /* ---------- 입장 카드 ---------- */
+  #intro { background: rgba(8, 7, 18, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .card { background: var(--surface); color: var(--ink-strong); border: 0; outline: 0; border-radius: var(--r-xl); box-shadow: var(--sh-3);
+    padding: 34px 30px 28px; font-family: var(--sans); animation: cardIn .5s var(--ease-spring); }
+  .card .kicker { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .3em; color: var(--accent-ink); background: #f8e7c0; padding: 5px 12px 5px 16px; border-radius: var(--pill); }
+  .card h1 { font-size: 32px; font-weight: 800; letter-spacing: -.02em; margin: 12px 0 6px; }
+  .card .sub { color: var(--ink-muted); font-size: 14px; }
+  .card .ribbon { width: 36px; height: 4px; border-radius: 2px; background: var(--accent); }
+  .card .visitor { font-size: 15px; color: var(--ink-muted); }
+  .card .visitor strong { color: var(--ink-strong); font-weight: 800; }
+  .keys { gap: 8px 12px; font-size: 13.5px; color: var(--ink-muted); align-items: center; }
+  .keys b { justify-self: start; font-size: 12px; font-weight: 700; color: var(--ink-strong); background: var(--surface-2); border: 1px solid var(--surface-3);
+    border-bottom-width: 2px; border-radius: 8px; padding: 3px 9px; }
+  .btn-solemn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: var(--pill); padding: 14px 28px; font-size: 16px; font-weight: 700;
+    letter-spacing: 0; box-shadow: 0 6px 18px rgba(236, 182, 78, .38), var(--sh-1); font-family: var(--sans); }
+  .btn-solemn:hover { background: var(--accent-hover); box-shadow: 0 10px 24px rgba(236, 182, 78, .45), var(--sh-1); }
+  .btn-solemn:disabled { opacity: .55; box-shadow: none; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+
+  /* ---------- HUD: 유리 알약 ---------- */
+  #topbar { gap: 8px; }
+  #topbar button { height: 42px; min-width: 42px; padding: 0 14px; border-radius: var(--pill); background: var(--glass); color: var(--text);
+    border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--sh-1); font-size: 14px; }
+  #topbar button:hover { background: var(--glass-strong); box-shadow: var(--sh-2); }
+  #topbar #btnRegister { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-family: var(--sans); font-weight: 700;
+    box-shadow: 0 4px 14px rgba(236, 182, 78, .35), var(--sh-1); }
+  #topbar #btnRegister:hover { background: var(--accent-hover); }
+  #topbar #btnRegister.off { opacity: .5; border-style: solid; filter: saturate(.4); }
+  #zone { font-family: var(--sans); font-weight: 600; font-size: 13px; color: var(--text); background: var(--glass); border: 1px solid var(--glass-line);
+    border-left: 1px solid var(--glass-line); border-radius: var(--pill); padding: 9px 14px 9px 30px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--sh-1); }
+  #zone::before { content: ""; position: absolute; left: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(236, 182, 78, .25); }
+  #hint { font-size: 13px; font-weight: 500; color: #dcd9ea; background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--pill);
+    padding: 8px 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--sh-1); }
+  #crosshair { width: 10px; height: 10px; margin: -5px 0 0 -5px; border: 2px solid rgba(255, 255, 255, .85); box-shadow: 0 0 0 1px rgba(0, 0, 0, .35); transition: transform .2s var(--ease-spring), border-color .2s; }
+  #crosshair::after { content: ""; position: absolute; left: 50%; top: 50%; width: 2px; height: 2px; margin: -1px 0 0 -1px; border-radius: 50%; background: #fff; }
+  #crosshair.on { transform: scale(2); border-color: var(--accent); }
+  #connDot::before { width: 11px; height: 11px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .08); }
+  #btnMap, #btnBack { border-radius: var(--pill); background: var(--glass-strong); border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: var(--sh-2); }
+  #btnLook { font-family: var(--sans); font-weight: 700; background: var(--accent); color: var(--accent-ink); border-radius: var(--pill); padding: 15px 22px;
+    box-shadow: 0 8px 22px rgba(236, 182, 78, .4), var(--sh-2); animation: popIn .3s var(--ease-spring); }
+  #minimap { border-radius: var(--r-md); background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--sh-2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #minimap.big { border-radius: var(--r-xl); background: var(--glass-strong); box-shadow: var(--sh-3); }
+  #joystick { border: 2px solid rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .06); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #joystick .knob { background: rgba(255, 255, 255, .55); box-shadow: var(--sh-2); }
+  @keyframes popIn { from { opacity: 0; transform: scale(.8); } }
+
+  /* ---------- 설정 ---------- */
+  #settings { border-radius: var(--r-lg); background: var(--glass-strong); border: 1px solid var(--glass-line); box-shadow: var(--sh-3); padding: 16px 18px;
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: dropIn .25s var(--ease); }
+  #settings label { font-weight: 600; }
+  #settings input[type=range] { accent-color: var(--accent); }
+  #settings .check input { accent-color: var(--accent); width: 18px; height: 18px; }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+
+  /* ---------- 상세 패널 / 등록 창: 아이보리 카드 ---------- */
+  .paper { background: var(--surface); color: var(--ink-strong); border: 0; outline: 0; font-family: var(--sans); border-radius: var(--r-xl); box-shadow: var(--sh-3); }
+  .panel { padding: 26px 22px 20px; animation: slideIn .35s var(--ease); }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(24px); } }
+  .kick { font-weight: 600; font-size: 12px; letter-spacing: .02em; color: var(--ink-muted); }
+  .panel h2 { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+  .panel dl { font-size: 14.5px; background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px; gap: 8px 12px; }
+  .panel dt { color: var(--ink-muted); font-weight: 500; }
+  .panel dd { font-weight: 600; }
+  .epitaph { border: 0; background: linear-gradient(180deg, #fbf3df, #f6ead0); color: #4a3a14; border-radius: var(--r-md); padding: 14px 16px; font-size: 16px; font-weight: 600; }
+  .emp-count { color: var(--rose); font-weight: 600; }
+  .btn-emp { border-radius: var(--pill); background: var(--rose); font-family: var(--sans); font-weight: 700; font-size: 16px; padding: 15px;
+    box-shadow: 0 8px 22px rgba(229, 72, 77, .35), var(--sh-1); }
+  .btn-emp:not(:disabled):hover { background: var(--rose-hover); }
+  .btn-emp:disabled { background: #c9c3cf; box-shadow: none; color: #fff; }
+  .btn-ghost { border-radius: var(--pill); border: 1.5px solid var(--surface-3); background: var(--surface); color: var(--ink-strong); font-weight: 600; padding: 12px; box-shadow: var(--sh-1); }
+  .btn-ghost:hover { background: var(--surface-2); }
+  .x { width: 38px; height: 38px; border-radius: 50%; background: var(--surface-2); color: var(--ink-strong); font-size: 16px; font-weight: 700; top: 14px; right: 14px; }
+  .x:hover { background: var(--surface-3); }
+  #dPhoto { border: 0; border-radius: var(--r-md); box-shadow: var(--sh-2); background: #2a2638; }
+  .modal { background: rgba(8, 7, 18, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .form { padding: 30px 26px 22px; animation: cardIn .4s var(--ease-spring); }
+  .form h2 { font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+  .form label { font-weight: 600; color: var(--ink-strong); font-size: 13px; }
+  .form .opt, .form .count { color: var(--ink-muted); font-weight: 500; }
+  .form input, .form select { border: 1.5px solid var(--surface-3); background: var(--surface-2); border-radius: var(--r-sm); padding: 11px 13px; font-family: var(--sans); font-weight: 500;
+    color: var(--ink-strong); transition: border-color .2s, box-shadow .2s, background-color .2s; }
+  .form input:hover, .form select:hover { border-color: #d9cfb9; }
+  .form input:focus, .form select:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 4px rgba(236, 182, 78, .22); }
+  .form select { background-color: var(--surface-2); }
+  .photo-field { border: 1.5px dashed #d6ccb6; border-radius: var(--r-md); background: #fbf8f1; padding: 12px 12px 6px; }
+  .form input[type=file] { background: #fff; padding: 9px; }
+  #photoPreview img { border: 0; border-radius: var(--r-sm); box-shadow: var(--sh-2); }
+  #photoPreview .btn-ghost { padding: 7px 16px; }
+  .slot-note { background: #fbf0d6; color: #4a3a14; border-radius: var(--r-sm); padding: 9px 12px; font-family: var(--sans); }
+  .expire-note { font-family: var(--sans); }
+  .err { font-weight: 600; }
+  .row { gap: 10px; }
+
+  /* ---------- 토스트 · 자막 · 말풍선 · 배너 ---------- */
+  #toasts { gap: 10px; }
+  .toast { background: var(--glass-strong); border: 1px solid var(--glass-line); border-radius: var(--r-lg); padding: 12px 16px; font-weight: 500; line-height: 1.5;
+    box-shadow: var(--sh-2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); animation: toastIn .45s var(--ease-spring); transition: opacity .35s, transform .35s var(--ease); }
+  .toast.out { opacity: 0; transform: translateY(-10px) scale(.97); }
+  .toast.breaking { background: linear-gradient(135deg, #e5484d, #c22f4f); border-color: rgba(255, 255, 255, .25); font-family: var(--sans); font-weight: 600; box-shadow: 0 10px 30px rgba(229, 72, 77, .4), var(--sh-2); }
+  .toast.breaking b { border-radius: var(--pill); padding: 2px 9px; font-weight: 800; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+  #subtitle { font-family: var(--sans); font-weight: 500; background: var(--glass-strong); border: 1px solid var(--glass-line); border-radius: var(--r-md); padding: 10px 16px;
+    box-shadow: var(--sh-2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  #subtitle b { font-weight: 800; }
+  .bubble { font-family: var(--sans); font-weight: 500; background: var(--surface); color: var(--ink-strong); border: 0; border-radius: var(--r-lg); padding: 10px 14px;
+    box-shadow: var(--sh-2); animation: popIn .3s var(--ease-spring); }
+  .bubble::after { border-top-color: var(--surface); }
+  #modeBanner { font-family: var(--sans); font-weight: 600; background: #f6c94f; color: #3a2706; box-shadow: var(--sh-2); }
+  #modeBanner.bad { background: linear-gradient(90deg, #d93b46, #c22f4f); }
+  #lightbox { background: rgba(6, 5, 14, .88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #lightbox img { border-radius: var(--r-md); box-shadow: var(--sh-3); animation: popIn .3s var(--ease); }
+
+  /* 모바일: 패널은 아래에서 올라오는 시트 */
+  @media (max-width: 640px) {
+    .panel { border-radius: var(--r-xl) var(--r-xl) 0 0; animation: sheetUp .35s var(--ease); }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } }
+    #topbar button { height: 40px; min-width: 40px; padding: 0 12px; }
+  }
+  /* 동작 줄이기: 장식 애니메이션 끄기 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .ripple { display: none; }
+  }
+  body.calm .ripple { display: none; }
+  body.calm .card, body.calm .panel, body.calm .form, body.calm .toast, body.calm .bubble, body.calm #btnLook { animation: none; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -462,49 +631,51 @@ function blocked(x, z, r) {
 // 바닥 높이: 계단은 경사로처럼 처리하고, 전당은 2층
 function floorAt(x, z) {
   if (inRect(ZONES.fame.rects[0], x, z)) return STAIR.rise;
-  if (x > STAIR.x0 && x < STAIR.x1 && z > STAIR.z0 - .5 && z < STAIR.z1 + .5) return clamp((x - STAIR.x0) / (STAIR.x1 - STAIR.x0), 0, 1) * STAIR.rise;
+  // 계단: 경사로가 아니라 칸마다 높이가 바뀐다 (stairIndex)
+  if (x > STAIR.x0 - .05 && x < STAIR.x1 && z > STAIR.z0 - .3 && z < STAIR.z1 + .3) return stairIndex(x) * STAIR.h;
   return 0;
 }
 
 // ================================================================
-//  공간: 방과 복도가 이어진 한 건물 (y=0, 전당만 2층)
+//  공간: 회랑 순환형 (B안, v5) — 트로피 안뜰(중앙홀)을 회랑이 한 바퀴 감싸고 방들이 바깥에 붙는다. y=0, 전당만 2층
 //   로비          x[-9,9]    z[0,14]
-//   중앙홀        x[-11,11]  z[-24,0]    깨진 트로피 조형물 · 기둥 6개 · 천장 7m · 대리석
-//   후회의 회랑    x[-20,-11] z[-22,-19] + x[-23,-20] z[-22,2]   폭 3m · 약 33m · 코너 1번 → 울음방
-//   울음방        x[-23,-9]  z[2,12]     → 로비
-//   귀찮음의 방    x[-9,0]    z[-32,-24]  · 마감의 방 x[0,9] z[-32,-24] (둘 사이 문)
-//   미완성 갤러리  ㄷ자: x[11,18] z[-21,-18] → x[18,21] z[-32,-18] → x[9,18] z[-32,-29] → 마감의 방
-//   계단          x[9,17]    z[5,9]  y 0→4   ·   전당 x[17,33] z[-3,17] y=4
-//   별관          x[-23-L,-23] z[-22,-19]   슬롯이 모자라면 서쪽으로 늘어남
-//  순환 동선: 로비→중앙홀→후회의 회랑→울음방→로비 / 중앙홀→귀찮음→마감→중앙홀 / 중앙홀→미완성 갤러리→마감→중앙홀
+//   중앙홀        안뜰 x[-14,14] z[-34,-6] (천장 7m, 채광창, 깨진 트로피) + 입구홀 x[-20,20] z[-6,0]
+//   후회의 회랑    서쪽 회랑 x[-20,-14] z[-40,-6] + 북쪽 회랑 x[-14,14] z[-40,-34]   (폭 6m, 천장 5m)
+//   미완성 갤러리  동쪽 회랑 x[14,20] z[-40,-6]   (낮은 천장 3.2m)
+//   울음방        x[-34,-20] z[-28,-12]  (서쪽 회랑에서)  ·  별관: 울음방 서쪽으로 늘어남
+//   귀찮음의 방    x[-16,0]   z[-52,-40]  ·  마감의 방 x[0,16] z[-52,-40]  (북쪽 회랑에서, 둘 사이 문)
+//   계단          x[20,32]   z[-24,-20]  y 0→4 (12칸 + 층계참 + 12칸)  ·  전당 x[32,48] z[-32,-12] y=4
+//  순환 동선: 로비 → 입구홀 → 서쪽 회랑(울음방) → 북쪽 회랑(귀찮음·마감) → 동쪽 갤러리(계단·전당) → 입구홀 → 로비
 // ================================================================
 const ZONES = {
-  lobby:  { name: '입구 로비', rects: [[-9, 9, 0, 14]], pvs: ['hall', 'morgue', 'stairs', 'fame', 'lazy', 'dead'] },
-  hall:   { name: '중앙홀 · 깨진 트로피', rects: [[-11, 11, -24, 0]], pvs: ['lobby', 'regret', 'unfin', 'lazy', 'dead', 'morgue', 'stairs'] },
-  regret: { name: '후회의 회랑', rects: [[-20, -11, -22, -19], [-23, -20, -22, 2]], corners: [[-21.5, -20.5]], pvs: ['hall', 'morgue', 'annex', 'lobby'] },
-  morgue: { name: '울음방', rects: [[-23, -9, 2, 12]], pvs: ['lobby', 'regret', 'stairs', 'hall', 'fame'] },
-  lazy:   { name: '귀찮음의 방', rects: [[-9, 0, -32, -24]], pvs: ['hall', 'dead', 'lobby'] },
-  dead:   { name: '마감의 방', rects: [[0, 9, -32, -24]], pvs: ['hall', 'lazy', 'unfin', 'lobby'] },
-  unfin:  { name: '미완성 갤러리', rects: [[11, 18, -21, -18], [18, 21, -32, -18], [9, 18, -32, -29]], corners: [[19.5, -19.5], [19.5, -30.5]], pvs: ['hall', 'dead'] },
-  stairs: { name: '전당 가는 계단', rects: [[9, 17, 5, 9]], pvs: ['lobby', 'fame', 'morgue', 'hall'] },
-  fame:   { name: '불멸의 흑역사관', rects: [[17, 33, -3, 17]], pvs: ['stairs', 'lobby', 'morgue'] },
-  annex:  { name: '별관 (증축 구역)', rects: [[-26, -23, -22, -19]], pvs: ['regret'] },
+  lobby:  { name: '입구 로비', rects: [[-9, 9, 0, 14]], pvs: ['hall', 'regret', 'unfin'] },
+  hall:   { name: '중앙홀 · 깨진 트로피', rects: [[-14, 14, -34, -6], [-20, 20, -6, 0]], corners: [[0, -6]], pvs: ['lobby', 'regret', 'unfin', 'morgue', 'lazy', 'dead', 'stairs'] },
+  regret: { name: '후회의 회랑', rects: [[-20, -14, -40, -6], [-14, 14, -40, -34]], corners: [[-17, -37]], pvs: ['hall', 'morgue', 'lazy', 'dead', 'unfin', 'annex', 'lobby'] },
+  morgue: { name: '울음방', rects: [[-34, -20, -28, -12]], pvs: ['regret', 'annex', 'hall'] },
+  lazy:   { name: '귀찮음의 방', rects: [[-16, 0, -52, -40]], pvs: ['regret', 'dead', 'hall'] },
+  dead:   { name: '마감의 방', rects: [[0, 16, -52, -40]], pvs: ['regret', 'lazy', 'unfin', 'hall'] },
+  unfin:  { name: '미완성 갤러리', rects: [[14, 20, -40, -6]], pvs: ['hall', 'regret', 'stairs', 'fame', 'dead', 'lobby'] },
+  stairs: { name: '전당 가는 계단', rects: [[20, 32, -24, -20]], pvs: ['unfin', 'fame', 'hall'] },
+  fame:   { name: '불멸의 흑역사관', rects: [[32, 48, -32, -12]], pvs: ['stairs', 'unfin'] },
+  annex:  { name: '별관 (증축 구역)', rects: [[-37, -34, -22, -18]], pvs: ['morgue', 'regret'] },
 };
 const ZONE_ORDER = ['fame', 'stairs', 'lobby', 'hall', 'regret', 'morgue', 'lazy', 'dead', 'unfin', 'annex'];
-// 구역 사이 문 (미니맵 · 카메라 이동 경로). axis: 문이 뚫린 벽의 방향 ('x' = z가 일정한 벽)
+// 구역 사이 문 (미니맵 · 카메라 이동 경로). axis: 문이 뚫린 벽의 방향 ('x' = z가 일정한 벽). 벽 없이 이어지는 회랑 경계도 문으로 취급
 const DOORS = [
   { a: 'lobby', b: 'hall', x: 0, z: 0, axis: 'x', w: 6 },
-  { a: 'lobby', b: 'morgue', x: -9, z: 7, axis: 'z', w: 4 },
-  { a: 'lobby', b: 'stairs', x: 9, z: 7, axis: 'z', w: 4 },
-  { a: 'stairs', b: 'fame', x: 17, z: 7, axis: 'z', w: 4 },
-  { a: 'hall', b: 'regret', x: -11, z: -20.5, axis: 'z', w: 2.7 },
-  { a: 'hall', b: 'unfin', x: 11, z: -19.5, axis: 'z', w: 2.7 },
-  { a: 'hall', b: 'lazy', x: -4.5, z: -24, axis: 'x', w: 3 },
-  { a: 'hall', b: 'dead', x: 4.5, z: -24, axis: 'x', w: 3 },
-  { a: 'lazy', b: 'dead', x: 0, z: -28.25, axis: 'z', w: 2.5 },
-  { a: 'dead', b: 'unfin', x: 9, z: -30.5, axis: 'z', w: 2.7 },
-  { a: 'regret', b: 'morgue', x: -21.5, z: 2, axis: 'x', w: 2.7 },
-  { a: 'regret', b: 'annex', x: -23, z: -20.5, axis: 'z', w: 2.7 },
+  { a: 'hall', b: 'regret', x: -14, z: -20, axis: 'z', w: 6 },     // 안뜰 서쪽 문
+  { a: 'hall', b: 'unfin', x: 14, z: -20, axis: 'z', w: 6 },       // 안뜰 동쪽 문
+  { a: 'hall', b: 'regret', x: 0, z: -34, axis: 'x', w: 6 },       // 안뜰 북쪽 문
+  { a: 'hall', b: 'regret', x: -17, z: -6, axis: 'x', w: 6 },      // 입구홀 ↔ 서쪽 회랑 (열린 경계)
+  { a: 'hall', b: 'unfin', x: 17, z: -6, axis: 'x', w: 6 },        // 입구홀 ↔ 동쪽 갤러리 (열린 경계)
+  { a: 'regret', b: 'unfin', x: 14, z: -37, axis: 'z', w: 6 },     // 북쪽 회랑 ↔ 동쪽 갤러리 (열린 경계)
+  { a: 'regret', b: 'morgue', x: -20, z: -20, axis: 'z', w: 4 },
+  { a: 'morgue', b: 'annex', x: -34, z: -20, axis: 'z', w: 4 },
+  { a: 'regret', b: 'lazy', x: -8, z: -40, axis: 'x', w: 3 },
+  { a: 'regret', b: 'dead', x: 8, z: -40, axis: 'x', w: 3 },
+  { a: 'lazy', b: 'dead', x: 0, z: -46, axis: 'z', w: 3 },
+  { a: 'unfin', b: 'stairs', x: 20, z: -22, axis: 'z', w: 4 },
+  { a: 'stairs', b: 'fame', x: 32, z: -22, axis: 'z', w: 4 },
 ];
 const inRect = (r, x, z) => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3];
 function zoneAt(x, z) {
@@ -542,6 +713,8 @@ const M = {
   flame: new THREE.MeshBasicMaterial({ color: 0xffc35a }),
   guide: new THREE.MeshBasicMaterial({ color: 0xc9a23a }),
   hit: new THREE.MeshBasicMaterial({ visible: false }),
+  skylight: new THREE.MeshBasicMaterial({ color: 0xdfe8ff }),
+  stairStone: mat(0x3a2c33),
   beam: new THREE.MeshBasicMaterial({ color: 0xffcf6a, transparent: true, opacity: 0.09, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }),
   trophy: new THREE.MeshStandardMaterial({ color: 0xd9a63a, metalness: .55, roughness: .3, emissive: 0x2a1800, side: THREE.DoubleSide }),
 };
@@ -557,7 +730,7 @@ const FLOOR = {
   fame: std(0x5a1f2c, .45, .1),
   rug: std(0x2f4a3a, 1), rugEdge: std(0xb08a3a, .9),
 };
-const NO_INSTANCE = new Set([M.tube, M.tubeOff, M.tubeWarm, M.tubeRed, M.flame, M.beam, M.hit]);
+const NO_INSTANCE = new Set([M.tube, M.tubeOff, M.tubeWarm, M.tubeRed, M.flame, M.beam, M.hit, M.skylight]);
 
 function disposeGroup(g) {
   g.traverse(o => {
@@ -603,6 +776,7 @@ function instanceize(group) {
 const WALL_T = 0.3;
 const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1), UNIT_PLANE = new THREE.PlaneGeometry(1, 1);
 function wallLine(parent, axis, fixed, from, to, height, m, doors = [], y0 = 0, doorH = 3) {
+  const dy = axis === 'z' ? .006 : 0;   // 모서리에서 겹치는 몰딩·걸레받이의 윗면/아랫면이 같은 평면에 놓이지 않게
   const cuts = [from, ...doors.flat(), to];
   for (let i = 0; i < cuts.length; i += 2) {
     const a = cuts[i], b = cuts[i + 1];
@@ -623,9 +797,9 @@ function wallLine(parent, axis, fixed, from, to, height, m, doors = [], y0 = 0, 
   }
   function segment(a, b, yb, h, full) {
     piece(m, a, b, yb, h, WALL_T).userData.wall = true;
-    piece(M.molding, a, b, y0 + height - .14, .1, WALL_T + .06);
+    piece(M.molding, a, b, y0 + height - .14 - dy, .1 + dy * .5, WALL_T + .06 + dy);
     if (!full) return;
-    piece(M.baseboard, a, b, y0, .16, WALL_T + .05);
+    piece(M.baseboard, a, b, y0, .16 + dy, WALL_T + .05 + dy);
     const len = b - a, mid = (a + b) / 2;
     addCollider(colliderTarget, axis === 'x' ? mid : fixed, axis === 'x' ? fixed : mid, axis === 'x' ? len : WALL_T, axis === 'x' ? WALL_T : len);
   }
@@ -717,8 +891,10 @@ function stanchions(parent, pts, closed = false) {
   }
 }
 // 바닥 안내선 (x0,z0)→(x1,z1) 축 정렬
+let guideCount = 0;
 function guideLine(parent, x0, z0, x1, z1, w = .12) {
-  slab(parent, Math.min(x0, x1) - w / 2, Math.max(x0, x1) + w / 2, Math.min(z0, z1) - w / 2, Math.max(z0, z1) + w / 2, .012, M.guide);
+  const y = .012 + (guideCount++ % 4) * .003;   // 교차·접하는 선이 같은 평면에서 깜빡이지 않게
+  slab(parent, Math.min(x0, x1) - w / 2, Math.max(x0, x1) + w / 2, Math.min(z0, z1) - w / 2, Math.max(z0, z1) + w / 2, y, M.guide);
 }
 
 // 형광등 (가끔 깜빡임) / 천장등
@@ -753,8 +929,8 @@ function updateFlicker(dt, now) {
 let visitorBoard;
 function buildLobby() {
   const g = zoneGroup('lobby');
-  room(g, { x0: -9, x1: 9, z0: 0, z1: 14, h: 5, wall: M.wall, floor: FLOOR.lobby, doors: { n: false, w: [[5, 9]], e: [[5, 9]] } });
-  // 정면 현판 (중앙홀 입구 위)
+  room(g, { x0: -9, x1: 9, z0: 0, z1: 14, h: 5, wall: M.wall, floor: FLOOR.lobby, doors: { n: false } });
+  // 정면 현판 (입구홀 문 위)
   const title = textPanel(6.4, 1.25, (c, W, H) => {
     c.fillStyle = '#0e0c1c'; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#e0b24a'; c.lineWidth = 8; c.strokeRect(14, 14, W - 28, H - 28);
@@ -790,10 +966,8 @@ function buildLobby() {
   addCollider(staticColliders, -3.8, 8.6, .4, .4);
   setVisitorBoard('—');
 
-  // 방향 표지판
-  signPost(g, 4.2, 10.2, -0.25, [['← 울음방', .03], ['불멸의 흑역사관 → 계단 ↑', -.04], ['↑ 중앙홀 · 전시관', .02]]);
-  hangSign(g, '울음방 (신규 안치실)', -8.83, 3.45, 7, Math.PI / 2, 3, .5);
-  hangSign(g, '전당 ↑  (계단 16칸, 포기 금지)', 8.83, 3.45, 7, -Math.PI / 2, 3.4, .5, { size: .42 });
+  // 방향 표지판 (모든 방은 중앙홀을 감싼 회랑을 따라 한 바퀴)
+  signPost(g, 4.2, 10.2, -0.25, [['↑ 중앙홀 · 깨진 트로피', .03], ['회랑 한 바퀴 → 모든 방', -.04], ['전당: 동쪽 갤러리 → 계단', .02]]);
   // 액자 (관장 소장품, 전시 슬롯 아님)
   crookedFrame(g, '초심', '(2019 ~ 2019)', -8.8, 2.3, 2.6, Math.PI / 2);
   crookedFrame(g, '계획표_v17_최종_진짜최종', '관장 개인 소장', -8.8, 2.3, 11.5, Math.PI / 2, 1.4, 1.0);
@@ -818,41 +992,47 @@ function setVisitorBoard(n) {
   s.position.y = 1.9; visitorBoard.add(s);
 }
 
-// ---------- 중앙홀: 대리석 바닥, 기둥 6개, 가운데 거대한 깨진 트로피 ----------
+// ---------- 중앙홀: 트로피가 있는 안뜰(천장 7m, 채광창) + 로비와 회랑을 잇는 입구홀 ----------
 let emptySign = null, trophySpot = null;
+const RING_H = 5, UNFIN_H = 3.2, COURT_H = 7;
 function buildHall() {
   const g = zoneGroup('hall');
-  room(g, { x0: -11, x1: 11, z0: -24, z1: 0, h: 7, wall: M.wallHall, floor: FLOOR.marble,
-    doors: { s: [[-3, 3]], w: [[-21.85, -19.15]], e: [[-20.85, -18.15]], n: [[-6, -3], [3, 6]] } });
-  for (const x of [-6.5, 6.5]) for (const z of [-5, -12, -19]) {
+  // 안뜰: 사방에 큰 문 (남 = 입구홀, 서 = 후회의 회랑, 동 = 미완성 갤러리, 북 = 북쪽 회랑)
+  slab(g, -14, 14, -34, -6, 0, FLOOR.marble);
+  slab(g, -14, 14, -34, -6, COURT_H, M.ceil, false);
+  wallLine(g, 'x', -6, -14, 14, COURT_H, M.wallHall, [[-4, 4]], 0, 4);
+  wallLine(g, 'x', -34, -14, 14, COURT_H, M.wallHall, [[-3, 3]], 0, 4);
+  wallLine(g, 'z', -14, -34, -6, COURT_H, M.wallHall, [[-23, -17]], 0, 4);
+  wallLine(g, 'z', 14, -34, -6, COURT_H, M.wallHall, [[-23, -17]], 0, 4);
+  // 채광창: 천장보다 살짝 아래 밝은 유리 + 창살
+  const sky = slab(g, -6, 6, -26, -14, COURT_H - .03, M.skylight, false); sky.receiveShadow = false;
+  for (const x of [-2, 2]) box(.12, .1, 12, M.trim, x, COURT_H - .08, -20, g);
+  for (const z of [-22, -18]) box(12, .1, .12, M.trim, 0, COURT_H - .09, z, g);
+  for (const [x, z] of [[-7, -10.5], [7, -10.5], [-7, -29.5], [7, -29.5]]) {
     mesh(geo('cyl', .42, .42, 6.5, 16), M.pillar, x, 3.5, z, g).castShadow = true;
     box(1, .3, 1, M.pillarDark, x, .15, z, g);
     box(1.05, .25, 1.05, M.pillarDark, x, 6.87, z, g);
     addCollider(staticColliders, x, z, 1, 1);
   }
-  trophy(g, 0, -12);
-  // 조형물을 두른 로프 스탠션
+  trophy(g, 0, -20);
   const ring = [];
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ring.push([Math.cos(a) * 2.4, -12 + Math.sin(a) * 2.4]); }
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; ring.push([Math.cos(a) * 2.4, -20 + Math.sin(a) * 2.4]); }
   stanchions(g, ring, true);
-  addCollider(staticColliders, 0, -12, 4.9, 4.9);
-  // 바닥 안내선: 입구 → 조형물, 조형물 뒤로 좌우 복도, 북쪽 두 방
-  guideLine(g, 0, -.2, 0, -9.5);
-  guideLine(g, 0, -14.5, 0, -20);
-  guideLine(g, -10.85, -20, 10.85, -20);
-  guideLine(g, -4.5, -20, -4.5, -23.85);
-  guideLine(g, 4.5, -20, 4.5, -23.85);
-  // 문 위 안내판 (홀 쪽)
-  hangSign(g, '← 후회의 회랑', -10.83, 3.55, -20.5, Math.PI / 2, 2.6, .5);
-  hangSign(g, '미완성 갤러리 →', 10.83, 3.55, -19.5, -Math.PI / 2, 2.6, .5);
-  hangSign(g, '귀찮음의 방', -4.5, 3.55, -23.83, 0, 2.2, .45);
-  hangSign(g, '마감의 방', 4.5, 3.55, -23.83, 0, 2.2, .45);
-  hangSign(g, '입구 로비 · 울음방 · 전당 ↓', 0, 3.55, -.17, Math.PI, 3.6, .45, { size: .42 });
-  signPost(g, 3.4, -3.4, -0.35, [['← 후회의 회랑', .02], ['미완성 갤러리 →', -.03], ['↑ 귀찮음의 방 · 마감의 방', .01]]);
-  bench(g, -3.6, -4.2); bench(g, 3.6, -16.8); bench(g, -3.6, -16.8);
-  for (const [x, z] of [[-10.25, -.75], [10.25, -.75], [-10.25, -23.25], [10.25, -23.25]]) planter(g, x, z);
-  // 빈 박물관 안내판 (조형물 앞)
-  emptySign = new THREE.Group(); emptySign.userData.keep = true; emptySign.position.set(0, 0, -9.9); g.add(emptySign);
+  addCollider(staticColliders, 0, -20, 4.9, 4.9);
+  // 바닥 안내선: 네 문 → 트로피 (서로 겹치지 않게 끊어서)
+  guideLine(g, 0, -6.2, 0, -17.3);
+  guideLine(g, 0, -22.7, 0, -33.8);
+  guideLine(g, -13.8, -20, -2.7, -20);
+  guideLine(g, 2.7, -20, 13.8, -20);
+  // 문 위 안내판 (안뜰 쪽)
+  hangSign(g, '← 후회의 회랑 · 울음방', -13.83, 4.6, -20, Math.PI / 2, 3.4, .5, { size: .44 });
+  hangSign(g, '미완성 갤러리 · 전당 →', 13.83, 4.6, -20, -Math.PI / 2, 3.4, .5, { size: .44 });
+  hangSign(g, '↑ 북쪽 회랑 · 귀찮음의 방 · 마감의 방', 0, 4.6, -33.83, 0, 4.4, .5, { size: .42 });
+  hangSign(g, '입구 로비 ↓', 0, 4.6, -6.17, Math.PI, 2.4, .5);
+  bench(g, -5, -13); bench(g, 5, -13); bench(g, -5, -27); bench(g, 5, -27);
+  for (const [x, z] of [[-13.25, -6.75], [13.25, -6.75], [-13.25, -33.25], [13.25, -33.25]]) planter(g, x, z);
+  // 빈 박물관 안내판 (트로피 앞)
+  emptySign = new THREE.Group(); emptySign.userData.keep = true; emptySign.position.set(0, 0, -16.9); g.add(emptySign);
   const msg = textPanel(3.4, 1.2, (c, W, H) => {
     c.fillStyle = '#0f0e22'; c.fillRect(0, 0, W, H);
     c.strokeStyle = '#e0b24a'; c.lineWidth = 8; c.strokeRect(12, 12, W - 24, H - 24);
@@ -863,11 +1043,28 @@ function buildHall() {
   });
   msg.material.userData.own = true; msg.position.set(0, 1.55, 0); emptySign.add(msg);
   for (const x of [-1.5, 1.5]) box(.06, 1, .06, M.black, x, .5, -.02, emptySign);
-  for (let x = -4; x <= 4; x += 8) for (const z of [-4, -10, -16, -22]) tube(g, x, 6.92, z, 2.4);
+  for (const x of [-10.5, 10.5]) for (const z of [-11, -20, -29]) tube(g, x, COURT_H - .08, z, 2.4, Math.PI / 2);
   trophySpot = new THREE.SpotLight(0xfff0d0, 60, 14, .42, .55, 1);
-  trophySpot.position.set(0, 6.8, -8.6); trophySpot.target.position.set(0, 2.6, -12);
+  trophySpot.position.set(0, 6.8, -15.4); trophySpot.target.position.set(0, 2.6, -20);
   trophySpot.castShadow = true; trophySpot.shadow.mapSize.set(1024, 1024);
   g.add(trophySpot, trophySpot.target);
+
+  // 입구홀: 로비 ↔ 안뜰, 양 끝은 벽 없이 서쪽 회랑 / 동쪽 갤러리로 이어짐
+  slab(g, -20, 20, -6, 0, 0, FLOOR.lobby);
+  slab(g, -20, 14, -6, 0, RING_H, M.ceil, false);
+  slab(g, 14, 20, -6, 0, UNFIN_H, M.ceil, false);
+  wallLine(g, 'x', 0, -20, 20, RING_H, M.wall, [[-3, 3]]);
+  wallLine(g, 'z', -20, -6, 0, RING_H, M.wall);
+  wallLine(g, 'z', 20, -6, 0, UNFIN_H, M.wallUnfin);
+  box(WALL_T, RING_H - UNFIN_H, 6, M.wallHall, 13.84, (RING_H + UNFIN_H) / 2, -3, g);       // 입구홀 ↔ 갤러리 천장 단차 가림벽 (낮은 천장 판과 면이 겹치지 않게 살짝 서쪽)
+  guideLine(g, 0, -.2, 0, -2.85);
+  guideLine(g, 0, -3.15, 0, -5.8);
+  guideLine(g, -17, -3, -.15, -3);
+  guideLine(g, .15, -3, 17, -3);
+  hangSign(g, '입구 로비 ↓', 0, 3.6, -.17, Math.PI, 2.4, .45);
+  signPost(g, 5.2, -1.6, -0.3, [['← 후회의 회랑 · 울음방', .02], ['↑ 중앙홀 (트로피)', -.03], ['미완성 갤러리 · 전당 →', .01]]);
+  for (const [x, z] of [[-19.3, -.7], [19.3, -.7]]) planter(g, x, z);
+  for (const x of [-15, -9, 9]) tube(g, x, RING_H - .08, -3, 2.4);
 }
 // 거대한 깨진 트로피: 받침대 + 컵(한쪽이 깨져 나감) + 떨어진 손잡이 + 파편
 function trophy(parent, x, z) {
@@ -899,40 +1096,40 @@ function trophy(parent, x, z) {
   }
 }
 
-// ---------- 후회의 회랑: 폭 3m 긴 복도 (중앙홀 서쪽 → 코너 → 남쪽 울음방), 나무 바닥, 양쪽 벽 마주보는 액자 ----------
+// ---------- 후회의 회랑: 안뜰 서쪽 + 북쪽을 감싸는 폭 6m 회랑 (나무 바닥), 바깥 벽에 울음방·귀찮음·마감 문 ----------
 function buildRegret() {
-  const g = zoneGroup('regret'), h = 4, W = M.wallRegret;
-  for (const [x0, x1, z0, z1] of ZONES.regret.rects) { slab(g, x0, x1, z0, z1, 0, FLOOR.wood); slab(g, x0, x1, z0, z1, h, M.ceil, false); }
-  wallLine(g, 'x', -22, -23, -11, h, W);                        // 북쪽 벽 (코너 포함)
-  wallLine(g, 'x', -19, -20, -11, h, W);                        // 첫 구간 남쪽 벽
-  wallLine(g, 'z', -23, -22, 2, h, W, [[-21.85, -19.15]]);      // 서쪽 벽 (코너에 별관 문)
-  wallLine(g, 'z', -20, -19, 2, h, W);                          // 둘째 구간 동쪽 벽
-  guideLine(g, -11, -20.5, -21.5, -20.5);
-  guideLine(g, -21.5, -20.5, -21.5, 2);
-  // 입구 아치
-  for (const z of [-21.7, -19.3]) { box(.3, 2.6, .3, M.pillarDark, -12, 1.3, z, g); addCollider(staticColliders, -12, z, .3, .3); }
-  const arch = mesh(new THREE.TorusGeometry(1.2, .14, 8, 20, Math.PI), M.pillarDark, -12, 2.6, -20.5, g);
-  arch.rotation.y = Math.PI / 2;
-  hangSign(g, '후회의 회랑', -11.88, 3.3, -20.5, Math.PI / 2, 2, .36);
-  hangSign(g, '중앙홀 →', -11.17, 3.5, -20.5, -Math.PI / 2, 1.8, .4);
-  // 코너 안내판 (양면)
-  hangSign(g, '울음방 · 로비 ↓', -21.5, 3.25, -18.2, Math.PI, 2.4, .42);
-  hangSign(g, '↑ 중앙홀', -21.5, 3.25, -18.2 - .02, 0, 2.4, .42);
-  hangSign(g, '별관 →', -23 + .17, 3.5, -20.5, Math.PI / 2, 1.6, .4);
-  for (const x of [-13.5, -16.5, -19.5]) tube(g, x, 3.92, -20.5, 1.4, 0, M.tubeWarm);
-  for (let z = -16; z <= 1; z += 3.4) tube(g, -21.5, 3.92, z, 1.4, Math.PI / 2, M.tubeWarm);
+  const g = zoneGroup('regret'), W = M.wallRegret;
+  for (const [x0, x1, z0, z1] of ZONES.regret.rects) { slab(g, x0, x1, z0, z1, 0, FLOOR.wood); slab(g, x0, x1, z0, z1, RING_H, M.ceil, false); }
+  wallLine(g, 'z', -20, -40, -6, RING_H, W, [[-22, -18]]);                 // 바깥 서쪽 벽 (울음방 문)
+  wallLine(g, 'x', -40, -20, 14, RING_H, W, [[-9.5, -6.5], [6.5, 9.5]]);    // 바깥 북쪽 벽 (귀찮음·마감 문)
+  // 입구홀에서 들어오는 머릿보 + 미완성 갤러리로 넘어가는 천장 단차 가림벽
+  box(6, .5, .4, M.pillarDark, -17, RING_H - .25, -6, g);
+  hangSign(g, '후회의 회랑 — 돌아보지 마세요', -17, 4.25, -5.78, Math.PI, 3.6, .4, { size: .42 });
+  box(WALL_T, RING_H - UNFIN_H, 6, W, 13.84, (RING_H + UNFIN_H) / 2, -37, g);
+  hangSign(g, '미완성 갤러리 →', 13.83, 4.1, -37, -Math.PI / 2, 2.6, .4);
+  // 안내선 (코너에서 끊어 겹치지 않게)
+  guideLine(g, -17, -6.2, -17, -36.85);
+  guideLine(g, -16.85, -37, 13.8, -37);
+  // 문 옆 안내판
+  hangSign(g, '← 울음방', -19.83, 3.6, -20, Math.PI / 2, 2, .42);
+  hangSign(g, '귀찮음의 방', -8, 3.6, -39.83, 0, 2.2, .42);
+  hangSign(g, '마감의 방', 8, 3.6, -39.83, 0, 2.2, .42);
+  bench(g, -17, -28.5, Math.PI / 2, 1.6);
+  bench(g, -1.5, -37, 0, 1.6);
+  for (let z = -10; z >= -34; z -= 4.8) tube(g, -17, RING_H - .08, z, 1.4, Math.PI / 2, M.tubeWarm);
+  for (let x = -12; x <= 12; x += 4.8) tube(g, x, RING_H - .08, -37, 1.4, 0, M.tubeWarm);
 }
 
 // ---------- 울음방 (옛 신규 안치실): 카펫, 조화와 화환, 긴 의자 ----------
 const candles = [];
 function buildMorgue() {
   const g = zoneGroup('morgue');
-  room(g, { x0: -23, x1: -9, z0: 2, z1: 12, h: 4, wall: M.wallDeep, floor: FLOOR.carpetCry, doors: { n: [[-22.85, -20.15]], e: false } });
-  hangSign(g, '울음방 — 방금 돌아가신 계획들이 쉬는 곳', -22.83, 3.4, 7, Math.PI / 2, 4.6, .46, { size: .42 });
-  hangSign(g, '여기서 우시면 됩니다 (휴지 비치)', -16.5, 3.35, 11.83, Math.PI, 3.4, .4, { size: .44, border: '#8a8aa0' });
-  hangSign(g, '↑ 후회의 회랑', -21.5, 3.45, 2.17, 0, 2, .4);
-  for (const zc of [4.4, 7, 9.6]) for (const dz of [-.78, .78]) {   // 조화 (흰 국화 + 노란 국화) + 초
-    const f = new THREE.Group(); f.position.set(-22.5, 0, zc + dz); g.add(f);
+  room(g, { x0: -34, x1: -20, z0: -28, z1: -12, h: 4, wall: M.wallDeep, floor: FLOOR.carpetCry, doors: { e: false, w: [[-22, -18]] } });
+  hangSign(g, '울음방 — 방금 돌아가신 계획들이 쉬는 곳', -27, 3.4, -27.83, 0, 4.6, .46, { size: .42 });
+  hangSign(g, '여기서 우시면 됩니다 (휴지 비치)', -27, 3.35, -12.17, Math.PI, 3.4, .4, { size: .44, border: '#8a8aa0' });
+  hangSign(g, '별관 →', -33.83, 3.3, -20, Math.PI / 2, 1.6, .4);
+  for (const xc of [-31, -28, -25]) for (const dx of [-.78, .78]) {   // 조화 (흰 국화 + 노란 국화) + 초 — 북쪽 벽 액자 양옆
+    const f = new THREE.Group(); f.position.set(xc + dx, 0, -27.45); g.add(f);
     box(.28, .5, .28, M.black, 0, .25, 0, f);
     for (let i = 0; i < 7; i++) {
       const a = i / 7 * Math.PI * 2;
@@ -942,11 +1139,11 @@ function buildMorgue() {
     mesh(geo('cyl', .03, .03, .16, 6), M.cream, .1, .58, 0, f);
     const fl = mesh(geo('sphere', .03, 6, 4), M.flame, .1, .69, 0, f); fl.scale.y = 1.6; candles.push(fl);
   }
-  addCollider(staticColliders, -22.5, 7, .5, 6.8);
-  for (const z of [2.7, 11.3]) wreath(g, -22.3, z);
-  bench(g, -15.5, 5.6, Math.PI / 2, 2); bench(g, -15.5, 8.8, Math.PI / 2, 2);
-  box(.34, .14, .2, M.white, -15.5, .57, 8.3, g);
-  tube(g, -16, 3.92, 7, 3);
+  addCollider(staticColliders, -28, -27.45, 7.6, .5);
+  for (const z of [-16.6, -23.4]) wreath(g, -33.3, z);
+  bench(g, -27, -22, 0, 2); bench(g, -27, -18.5, 0, 2);
+  box(.34, .14, .2, M.white, -26.4, .57, -18.5, g);
+  tube(g, -27, 3.92, -20, 3);
 }
 function wreath(parent, x, z) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.PI / 2; parent.add(g);
@@ -967,48 +1164,49 @@ function wreath(parent, x, z) {
 
 // ---------- 귀찮음의 방: 침대와 이불, 어두운 조명 ----------
 function buildLazy() {
-  const g = zoneGroup('lazy');
-  room(g, { x0: -9, x1: 0, z0: -32, z1: -24, h: 3.5, wall: M.wallLazy, floor: FLOOR.carpetLazy, doors: { s: false, e: [[-29.5, -27]] } });
+  const g = zoneGroup('lazy'), bx = -8, bz = -46.5;
+  room(g, { x0: -16, x1: 0, z0: -52, z1: -40, h: 3.5, wall: M.wallLazy, floor: FLOOR.carpetLazy, doors: { s: false, e: [[-47.5, -44.5]] } });
   // 침대 (가운데): 프레임 + 매트리스 + 구겨진 이불 + 베개 + 헤드보드
-  box(2.3, .32, 1.5, M.woodDark, -4.5, .16, -27.6, g);
-  box(2.2, .24, 1.42, mat(0xd9d6e6), -4.5, .44, -27.6, g);
-  const blanket = box(1.5, .18, 1.46, mat(0x5a6fa8), -4.1, .62, -27.6, g); blanket.rotation.set(.04, .12, -.05);
-  mesh(geo('sphere', .35, 8, 6), mat(0x5a6fa8), -3.6, .7, -27.2, g).scale.set(1.3, .5, 1);
-  box(.5, .14, .8, M.white, -5.3, .63, -27.6, g).rotation.y = .15;
-  box(.1, 1.0, 1.5, M.woodDark, -5.65, .6, -27.6, g);
-  addCollider(staticColliders, -4.5, -27.6, 2.4, 1.6);
+  box(2.3, .32, 1.5, M.woodDark, bx, .16, bz, g);
+  box(2.2, .24, 1.42, mat(0xd9d6e6), bx, .44, bz, g);
+  const blanket = box(1.5, .18, 1.46, mat(0x5a6fa8), bx + .4, .62, bz, g); blanket.rotation.set(.04, .12, -.05);
+  mesh(geo('sphere', .35, 8, 6), mat(0x5a6fa8), bx + .9, .7, bz + .4, g).scale.set(1.3, .5, 1);
+  box(.5, .14, .8, M.white, bx - .8, .63, bz, g).rotation.y = .15;
+  box(.1, 1.0, 1.5, M.woodDark, bx - 1.15, .6, bz, g);
+  addCollider(staticColliders, bx, bz, 2.4, 1.6);
   const note = textPanel(1.1, .3, (c, W, H) => {
     c.fillStyle = '#f2ecd8'; c.fillRect(0, 0, W, H); c.fillStyle = '#1b1a22'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = `700 ${H * .5}px ${FONT_SERIF}`; c.fillText('이불 밖은 위험해', W / 2, H / 2 + 1);
   });
-  note.material.userData.own = true; note.position.set(-5.59, .95, -27.6); note.rotation.y = Math.PI / 2; g.add(note);
+  note.material.userData.own = true; note.position.set(bx - 1.215, .95, bz); note.rotation.y = -Math.PI / 2; g.add(note);
   // 바닥에 벗어 둔 옷 더미
-  for (const [x, z, c] of [[-7.6, -25.2, 0x6b4a8a], [-7.3, -25.5, 0x2f4f6f], [-7.8, -25.6, 0x8a3a3a]]) mesh(geo('sphere', .3, 7, 5), mat(c), x, .12, z, g).scale.set(1.2, .35, 1);
-  addCollider(staticColliders, -7.55, -25.4, 1, .9);
-  hangSign(g, '귀찮음의 방 — 오늘은 여기까지', -4.5, 3.2, -31.83, 0, 3.4, .34, { size: .44, border: '#6a7fb0' });
+  for (const [x, z, c] of [[-1.7, -41.4, 0x6b4a8a], [-1.4, -41.7, 0x2f4f6f], [-1.9, -41.8, 0x8a3a3a]]) mesh(geo('sphere', .3, 7, 5), mat(c), x, .12, z, g).scale.set(1.2, .35, 1);
+  addCollider(staticColliders, -1.65, -41.6, 1, .9);
+  hangSign(g, '귀찮음의 방 — 오늘은 여기까지', -8.5, 3.15, -51.83, 0, 3.4, .32, { size: .44, border: '#6a7fb0' });
   // 알전구 하나 (어두운 방)
-  mesh(geo('cyl', .01, .01, .6, 4), M.black, -4.5, 3.2, -28, g);
-  mesh(geo('sphere', .09, 8, 6), M.tubeWarm, -4.5, 2.86, -28, g);
+  mesh(geo('cyl', .01, .01, .6, 4), M.black, bx, 3.2, bz, g);
+  mesh(geo('sphere', .09, 8, 6), M.tubeWarm, bx, 2.86, bz, g);
 }
 
 // ---------- 마감의 방: 벽시계 여러 개, 붉은 조명 ----------
 const clockHands = [];
 function buildDead() {
   const g = zoneGroup('dead');
-  room(g, { x0: 0, x1: 9, z0: -32, z1: -24, h: 3.5, wall: M.wallDead, floor: FLOOR.carpetDead, doors: { s: false, w: false, e: [[-31.85, -29.15]] } });
-  hangSign(g, '마감의 방 — 모든 시계는 5분 빠릅니다', 4.5, 3.1, -31.83, 0, 3.6, .38, { size: .44, bg: '#1a0808', border: '#ff5a4a' });
+  room(g, { x0: 0, x1: 16, z0: -52, z1: -40, h: 3.5, wall: M.wallDead, floor: FLOOR.carpetDead, doors: { s: false, w: false } });
+  hangSign(g, '마감의 방 — 모든 시계는 5분 빠릅니다', 12, 3.1, -40.17, Math.PI, 3.6, .36, { size: .44, bg: '#1a0808', border: '#ff5a4a' });
   for (const [x, y, z, rotY, r, fast] of [
-    [3.25, 2.55, -31.84, 0, .26, false], [5.75, 2.55, -31.84, 0, .2, true], [8.84, 2.3, -27.8, -Math.PI / 2, .38, true],
-    [.16, 3.15, -28.25, Math.PI / 2, .18, false], [4.5, 3.15, -24.16, Math.PI, .2, false], [8.84, 3.05, -25.6, -Math.PI / 2, .16, true],
+    [5.5, 3.02, -51.84, 0, .22, false], [8.5, 3.02, -51.84, 0, .2, true], [11.5, 3.02, -51.84, 0, .24, true],
+    [15.84, 3.0, -47.5, -Math.PI / 2, .22, true], [15.84, 3.0, -44.5, -Math.PI / 2, .18, false],
+    [.16, 2.6, -50.5, Math.PI / 2, .3, false], [3, 2.8, -40.16, Math.PI, .2, true],
   ]) wallClock(g, x, y, z, rotY, r, fast);
-  for (const x of [2.5, 6.5]) tube(g, x, 3.42, -28, 1.6, 0, M.tubeRed);
+  for (const x of [4, 12]) tube(g, x, 3.42, -46, 1.6, 0, M.tubeRed);
   // 마감 달력
   const cal = textPanel(.7, .8, (c, W, H) => {
     c.fillStyle = '#f7f3ea'; c.fillRect(0, 0, W, H); c.fillStyle = '#b3242f'; c.fillRect(0, 0, W, H * .22);
     c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `700 ${H * .13}px ${FONT_SANS}`; c.fillText('D-DAY', W / 2, H * .11);
     c.fillStyle = '#1b1a22'; c.font = `700 ${H * .45}px ${FONT_SERIF}`; c.fillText('어제', W / 2, H * .6);
   });
-  cal.material.userData.own = true; cal.position.set(8.83, 1.4, -27.8); cal.rotation.y = -Math.PI / 2; g.add(cal);
+  cal.material.userData.own = true; cal.position.set(.17, 1.4, -42); cal.rotation.y = Math.PI / 2; g.add(cal);
 }
 function wallClock(parent, x, y, z, rotY, r, fast) {
   const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = rotY; g.userData.keep = true; parent.add(g);
@@ -1016,28 +1214,24 @@ function wallClock(parent, x, y, z, rotY, r, fast) {
   const rim = mesh(geo('cyl', r * 1.12, r * 1.12, .05, 24), M.black, 0, 0, .005, g); rim.rotation.x = Math.PI / 2;
   const hh = new THREE.Group(), mh = new THREE.Group(); hh.position.z = mh.position.z = .05; g.add(hh, mh);
   box(r * .09, r * .55, .01, M.black, 0, r * .27, 0, hh);
-  box(r * .06, r * .85, .01, mat(0xb3242f), 0, r * .42, 0, mh);
+  box(r * .06, r * .85, .01, mat(0xb3242f), 0, r * .42, .004, mh);
   hh.rotation.z = -Math.PI * 2 * (11.9 / 12); mh.rotation.z = -Math.PI * 2 * (55 / 60);
   clockHands.push({ hh, mh, speed: fast ? rand(2, 5) : .05 });
 }
 
-// ---------- 미완성 갤러리: ㄷ자 복도, 낮은 천장, 바닥 러그, 끝은 마감의 방 문 ----------
+// ---------- 미완성 갤러리: 안뜰 동쪽 회랑, 낮은 천장, 긴 러그, 그리다 만 이젤. 바깥 벽에 전당 계단 문 ----------
 function buildUnfin() {
-  const g = zoneGroup('unfin'), h = 3, W = M.wallUnfin;
-  for (const [x0, x1, z0, z1] of ZONES.unfin.rects) { slab(g, x0, x1, z0, z1, 0, FLOOR.woodDark); slab(g, x0, x1, z0, z1, h, M.ceil, false); }
-  wallLine(g, 'x', -18, 11, 21, h, W);     // 첫 구간 남쪽
-  wallLine(g, 'x', -21, 11, 18, h, W);     // 첫 구간 북쪽
-  wallLine(g, 'z', 21, -32, -18, h, W);    // 둘째 구간 동쪽
-  wallLine(g, 'z', 18, -29, -21, h, W);    // 둘째 구간 서쪽
-  wallLine(g, 'x', -29, 9, 18, h, W);      // 셋째 구간 남쪽
-  wallLine(g, 'x', -32, 9, 21, h, W);      // 셋째 구간 북쪽
+  const g = zoneGroup('unfin'), W = M.wallUnfin;
+  slab(g, 14, 20, -40, -6, 0, FLOOR.woodDark);
+  slab(g, 14, 20, -40, -6, UNFIN_H, M.ceil, false);
+  wallLine(g, 'z', 20, -40, -6, UNFIN_H, W, [[-24, -20]]);     // 바깥 동쪽 벽 (전당 계단 문)
+  wallLine(g, 'x', -40, 14, 20, 3.5, W);                       // 바깥 북쪽 벽 (모서리) — 마감의 방 천장(3.5m)까지 막도록
+  hangSign(g, '미완성 갤러리 — 끝까지 가 본 사람이 없습니다', 17, 2.85, -6.22, Math.PI, 3.6, .34, { size: .4, border: '#b08a3a' });
   // 러그 (테두리 + 안쪽)
-  [[11.3, 19.2, -20.3, -18.7], [18.7, 20.3, -31.2, -18.9], [9.4, 19.2, -31.3, -29.7]].forEach(([x0, x1, z0, z1], i) => {
-    slab(g, x0, x1, z0, z1, .006 + i * .005, FLOOR.rugEdge);
-    slab(g, x0 + .1, x1 - .1, z0 + .1, z1 - .1, .008 + i * .005, FLOOR.rug);
-  });
+  slab(g, 15.4, 18.6, -38.6, -7.4, .006, FLOOR.rugEdge);
+  slab(g, 15.5, 18.5, -38.5, -7.5, .01, FLOOR.rug);
   // 이젤 + 그리다 만 캔버스
-  const e = new THREE.Group(); e.position.set(20.25, 0, -18.75); e.rotation.y = -Math.PI * .75; g.add(e);
+  const e = new THREE.Group(); e.position.set(19.1, 0, -39.1); e.rotation.y = -Math.PI * .75; g.add(e);
   for (const [dx, rz] of [[-.28, -.1], [.28, .1]]) box(.05, 1.7, .05, M.woodLight, dx, .85, 0, e).rotation.z = rz;
   box(.05, 1.6, .05, M.woodLight, 0, .8, -.3, e).rotation.x = -.25;
   const canvas = textPanel(.8, .6, (c, W2, H2) => {
@@ -1046,76 +1240,133 @@ function buildUnfin() {
     c.fillStyle = '#6b6470'; c.textAlign = 'center'; c.font = `700 ${H2 * .1}px ${FONT_SERIF}`; c.fillText('미완성 (작가 도주)', W2 / 2, H2 * .9);
   });
   canvas.material.userData.own = true; canvas.position.set(0, 1.25, .04); e.add(canvas);
-  addCollider(staticColliders, 20.25, -18.75, .8, .8);
-  bench(g, 19.9, -31.4, 0, 1.4);
-  hangSign(g, '미완성 갤러리 — 끝까지 가 본 사람이 없습니다', 19.5, 2.55, -18.17, Math.PI, 2.6, .3, { size: .4, border: '#b08a3a' });
-  hangSign(g, '← 마감의 방', 12, 2.6, -30.5, Math.PI / 2, 1.8, .32);
-  for (const x of [12.5, 16]) tube(g, x, 2.93, -19.5, 1.2, 0, M.tubeWarm);
-  for (const z of [-22, -25.5, -29]) tube(g, 19.5, 2.93, z, 1.2, Math.PI / 2, M.tubeWarm);
-  for (const x of [11, 14.5]) tube(g, x, 2.93, -30.5, 1.2, 0, M.tubeWarm);
+  addCollider(staticColliders, 19.1, -39.1, .8, .8);
+  bench(g, 17, -30, Math.PI / 2, 1.4);
+  hangSign(g, '전당 → 계단 24칸', 19.83, 2.35, -26.6, -Math.PI / 2, 2.2, .36, { size: .44 });
+  for (let z = -9; z >= -37; z -= 4.6) tube(g, 17, UNFIN_H - .07, z, 1.2, Math.PI / 2, M.tubeWarm);
 }
 
-// ---------- 별관: 슬롯이 모자라면 후회의 회랑 코너에서 서쪽으로 늘어나는 복도 ----------
+// ---------- 별관: 슬롯이 모자라면 울음방 서쪽으로 늘어나는 복도 ----------
 let annexGroup = null, annexLen = 0;
 function ensureAnnex(len) {
   len = Math.max(3, len);
   if (len === annexLen && annexGroup) return;
   annexLen = len;
   if (annexGroup) { disposeGroup(annexGroup); delete zoneGroups.annex; }
-  const x0 = -23 - len, h = 4;
+  const x0 = -34 - len, h = 4;
   ZONES.annex.rects[0][0] = x0;
   annexGroup = zoneGroup('annex');
   annexGroup.visible = visibleZones.has('annex');
   dynamicColliders = dynamicColliders.filter(c => c.tag !== 'annex');
   colliderTarget = dynamicColliders; colliderTag = 'annex';
-  slab(annexGroup, x0, -23, -22, -19, 0, FLOOR.wood);
-  slab(annexGroup, x0, -23, -22, -19, h, M.ceil, false);
-  wallLine(annexGroup, 'x', -22, x0, -23, h, M.wallRegret);
-  wallLine(annexGroup, 'x', -19, x0, -23, h, M.wallRegret);
-  wallLine(annexGroup, 'z', x0, -22, -19, h, M.wallRegret);
+  slab(annexGroup, x0, -34, -22, -18, 0, FLOOR.wood);
+  slab(annexGroup, x0, -34, -22, -18, h, M.ceil, false);
+  wallLine(annexGroup, 'x', -22, x0, -34, h, M.wallRegret);
+  wallLine(annexGroup, 'x', -18, x0, -34, h, M.wallRegret);
+  wallLine(annexGroup, 'z', x0, -22, -18, h, M.wallRegret);
   if (len <= 3) {   // 아직 비어 있는 별관: 증축 예정 안내
-    hangSign(annexGroup, '별관 증축 예정 — 액자가 모두 차면 이 벽이 밀려납니다', x0 + .17, 2.3, -20.5, Math.PI / 2, 2.6, .5, { size: .3 });
-  } else hangSign(annexGroup, '별관 — 자리가 모자라 급히 늘렸습니다', x0 + .17, 3.3, -20.5, Math.PI / 2, 2.6, .4, { size: .36 });
-  for (let x = -24.5; x > x0 + .5; x -= 3.4) tube(annexGroup, x, 3.92, -20.5, 1.4, 0, M.tubeWarm);
+    hangSign(annexGroup, '별관 증축 예정 — 액자가 모두 차면 이 벽이 밀려납니다', x0 + .17, 2.3, -20, Math.PI / 2, 2.6, .5, { size: .3 });
+  } else hangSign(annexGroup, '별관 — 자리가 모자라 급히 늘렸습니다', x0 + .17, 3.3, -20, Math.PI / 2, 2.6, .4, { size: .36 });
+  for (let x = -35.5; x > x0 + .5; x -= 3.4) tube(annexGroup, x, 3.92, -20, 1.4, 0, M.tubeWarm);
   colliderTarget = staticColliders; colliderTag = null;
   instanceize(annexGroup);
   mmDirty = true;
 }
 
-// ---------- 계단 + 불멸의 흑역사관 ----------
-const STAIR = { x0: 9, x1: 17, z0: 5, z1: 9, rise: 4, steps: 16 };
+// ---------- 계단: 진짜 계단 (아래 평지 → 12칸 → 층계참 → 12칸 → 위 평지), 붉은 러너 카펫 · 금색 계단봉 · 벽 손잡이 ----------
+//  칸마다 높이가 딱딱 바뀌고(floorAt), 한 칸 오를 때마다 발소리와 진행 표시(n/24), 챌판마다 한마디씩 적혀 있다.
+const STAIR = { x0: 20, x1: 32, z0: -24, z1: -20, rise: 4, n: 12, run: .28, start: 21.4, landing: 1.5 };
+STAIR.h = STAIR.rise / (2 * STAIR.n);
+STAIR.mid = STAIR.start + STAIR.n * STAIR.run;
+STAIR.start2 = STAIR.mid + STAIR.landing;
+STAIR.end = STAIR.start2 + STAIR.n * STAIR.run;
+STAIR.total = STAIR.n * 2;
+// x 위치가 몇 번째 칸 위인지 (0 = 아래 평지, 1~12, 층계참 = 12, 13~24, 위 평지 = 24)
+function stairIndex(x) {
+  const S = STAIR;
+  if (x <= S.start) return 0;
+  if (x <= S.mid) return Math.min(S.n, Math.ceil((x - S.start) / S.run - 1e-6));
+  if (x <= S.start2) return S.n;
+  if (x <= S.end) return S.n + Math.min(S.n, Math.ceil((x - S.start2) / S.run - 1e-6));
+  return S.total;
+}
+const STAIR_WORDS = ['시작이 반이다', '반은 아니었다', '아직 1층', '무릎이 말을 걸어온다', '엘리베이터는 없습니다', '포기하면 편해요',
+  '편해지면 전시됩니다', '숨 고르기', '거의 반', '진짜로 거의 반', '층계참이 보인다', '여기서 쉬어도 됩니다',
+  '쉬었으면 다시', '내려가기엔 늦었다', '전당이 보인다 (기분 탓)', '계단은 실패하지 않는다', '당신은 할 수 있다 (아마)', '7칸 남음',
+  '숫자는 세지 마세요', '조금만 더', '진짜 조금만 더', '마지막 3칸', '마지막 2칸', '축하합니다, 계단만은 성공'];
 const FAME_Y = STAIR.rise;
+const FX = 15, FZ = -29;   // 전당은 예전 전당을 그대로 옮겨 놓은 것 (x+15, z-29)
 // 순위별 금색 대형 액자 자리 (동쪽 벽), 아래에 순위 숫자 받침대
 const FAME_SLOTS = [
   { z: 7, y: 2.95, s: 2.0, plinth: .9 }, { z: 3.3, y: 2.6, s: 1.65, plinth: .7 }, { z: 10.7, y: 2.6, s: 1.65, plinth: .7 },
   { z: -.1, y: 2.45, s: 1.5, plinth: .5 }, { z: 14.1, y: 2.45, s: 1.5, plinth: .5 },
-].map((o, i) => ({ ...o, id: 'fame-' + (i + 1), zone: 'fame', x: 32.84, y: FAME_Y + o.y, rotY: -Math.PI / 2 }));
+].map((o, i) => ({ ...o, id: 'fame-' + (i + 1), zone: 'fame', x: 32.84 + FX, z: o.z + FZ, y: FAME_Y + o.y, rotY: -Math.PI / 2 }));
 const fameEmpty = [];
 const beams = [];
 let fameSpot = null;
 function buildStairsAndFame() {
-  const g = zoneGroup('stairs');
-  const n = STAIR.steps, sd = (STAIR.x1 - STAIR.x0) / n, sh = STAIR.rise / n;
-  for (let i = 0; i < n; i++) {
-    const h = (i + 1) * sh;
-    box(sd, h, STAIR.z1 - STAIR.z0, i % 2 ? M.carpet : mat(0x8e1b26), STAIR.x0 + sd * (i + .5), h / 2, (STAIR.z0 + STAIR.z1) / 2, g);
+  const g = zoneGroup('stairs'), S = STAIR, zc = (S.z0 + S.z1) / 2;
+  const inner = S.z1 - S.z0 - WALL_T - .02;           // 벽 안쪽 폭
+  const runner = 2.5;                                  // 러너 카펫 폭
+  slab(g, S.x0, S.start, S.z0, S.z1, 0, FLOOR.wood);   // 아래 평지
+  const riserMats = [];
+  for (let i = 1; i <= S.total; i++) {
+    const xa = i <= S.n ? S.start + (i - 1) * S.run : S.start2 + (i - S.n - 1) * S.run, xb = xa + S.run, top = i * S.h;
+    box(S.run, top, inner, M.stairStone, (xa + xb) / 2, top / 2, zc, g);                         // 디딤 블록 (아래까지 채움)
+    box(S.run, .012, runner, M.carpet, (xa + xb) / 2, top + .006, zc, g);                       // 러너 (디딤판)
+    box(.012, S.h - .006, runner, M.carpet, xa - .006, top - S.h / 2 + .003, zc, g);            // 러너 (챌판)
+    const rod = mesh(geo('cyl', .014, .014, runner + .2, 8), M.gold, xa - .03, top - S.h + .025, zc, g); rod.rotation.x = Math.PI / 2;
+    for (const zs of [S.z0 + WALL_T / 2 + .03, S.z1 - WALL_T / 2 - .03]) box(S.run, .22, .04, M.woodDark, (xa + xb) / 2, top + .11, zs, g);   // 계단 옆판 (계단 모양 걸레받이)
+    // 챌판 문구
+    const word = textPanel(runner - .3, S.h * .78, (c, W, H) => {
+      c.fillStyle = '#f5d27a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = `700 ${H * .62}px ${FONT_SANS}`; c.fillText(`${i}. ${STAIR_WORDS[i - 1]}`, W / 2, H / 2 + 1, W - 8);
+    }, 520);
+    word.material.userData.own = true; word.material.transparent = true; word.material.depthWrite = false;
+    word.position.set(xa - .0135, top - S.h / 2 + .003, zc); word.rotation.y = -Math.PI / 2; g.add(word);
   }
-  wallLine(g, 'x', STAIR.z0, STAIR.x0, STAIR.x1, 9, M.fameWall);
-  wallLine(g, 'x', STAIR.z1, STAIR.x0, STAIR.x1, 9, M.fameWall);
-  const sc = mesh(geo('plane', STAIR.x1 - STAIR.x0, STAIR.z1 - STAIR.z0), M.ceil, 13, 8.9, 7, g); sc.rotation.x = Math.PI / 2;
-  const cheer = signBoard('거의 다 왔습니다 (거짓말)', 3, .45, { size: .44 });
-  cheer.position.set(13, 5.2, 5.17); g.add(cheer);
-  crookedFrame(g, '계단 오르기 챌린지', '1일 만에 종료', 13, 4.2, 8.83, Math.PI, 1.2, .8);
+  // 층계참 · 위 평지
+  for (const [xa, xb, y] of [[S.mid, S.start2, S.n * S.h], [S.end, S.x1, S.rise]]) {
+    box(xb - xa, y, inner, M.stairStone, (xa + xb) / 2, y / 2, zc, g);
+    box(xb - xa, .012, runner, M.carpet, (xa + xb) / 2, y + .006, zc, g);
+    for (const zs of [S.z0 + WALL_T / 2 + .03, S.z1 - WALL_T / 2 - .03]) box(xb - xa, .22, .04, M.woodDark, (xa + xb) / 2, y + .11, zs, g);
+  }
+  // 벽 (계단실 높이 9m) + 갤러리 문 위를 막는 벽
+  wallLine(g, 'x', S.z0, S.x0, S.x1, 9, M.fameWall);
+  wallLine(g, 'x', S.z1, S.x0, S.x1, 9, M.fameWall);
+  box(WALL_T, 9 - UNFIN_H, S.z1 - S.z0, M.fameWall, S.x0 + .16, (9 + UNFIN_H) / 2, zc, g);   // 갤러리 천장 판과 겹치지 않게 계단 쪽으로
+  slab(g, S.x0, S.x1, S.z0, S.z1, 9, M.ceil, false);
+  // 손잡이: 벽에 붙은 황동 난간 (평지 → 경사 → 층계참 → 경사 → 평지), 브래킷
+  const railY = x => .9 + stairRailFloor(x);
+  for (const zs of [S.z0 + WALL_T / 2 + .09, S.z1 - WALL_T / 2 - .09]) {
+    const pts = [S.x0 + .3, S.start, S.mid, S.start2, S.end, S.x1 - .25];
+    for (let k = 0; k < pts.length - 1; k++) {
+      const xa = pts[k], xb = pts[k + 1], ya = railY(xa), yb = railY(xb), len = Math.hypot(xb - xa, yb - ya);
+      const r = mesh(geo('cyl', .028, .028, 1, 10), M.gold, (xa + xb) / 2, (ya + yb) / 2, zs, g);
+      r.scale.y = len + .03; r.rotation.z = Math.atan2(yb - ya, xb - xa) - Math.PI / 2;
+    }
+    const wallSide = zs < zc ? -1 : 1;
+    for (let x = S.x0 + .6; x < S.x1 - .2; x += 1.15) {
+      const y = railY(x);
+      box(.04, .04, .1, M.gold, x, y - .045, zs + wallSide * .06, g);
+      box(.04, .09, .04, M.gold, x, y - .02, zs + wallSide * .1, g);
+    }
+  }
+  const cheer = signBoard('거의 다 왔습니다 (거짓말)', 2.6, .42, { size: .44 });
+  cheer.position.set((S.mid + S.start2) / 2, S.n * S.h + 1.9, S.z0 + WALL_T / 2 + .02); g.add(cheer);
+  crookedFrame(g, '계단 오르기 챌린지', '1일 만에 종료', (S.mid + S.start2) / 2, S.n * S.h + 1.8, S.z1 - WALL_T / 2 - .02, Math.PI, 1.2, .8);
+  hangSign(g, '불멸의 흑역사관 ↑', S.x0 + .17, 4.1, zc, Math.PI / 2, 2.4, .42);
+  for (const x of [23, 28.5]) tube(g, x, 8.92, zc, 2.2, 0, M.tubeWarm);
 
   const f = zoneGroup('fame');
-  room(f, { x0: 17, x1: 33, z0: -3, z1: 17, y: FAME_Y, h: 7, wall: M.fameWall, floor: FLOOR.fame, ceil: mat(0x1c0a10),
-    doors: { w: [[5, 9]] } });
+  room(f, { x0: 17 + FX, x1: 33 + FX, z0: -3 + FZ, z1: 17 + FZ, y: FAME_Y, h: 7, wall: M.fameWall, floor: FLOOR.fame, ceil: mat(0x1c0a10),
+    doors: { w: [[5 + FZ, 9 + FZ]] } });
   for (const [x, z, w, d] of [[25, -2.84, 16, .04], [25, 16.84, 16, .04], [32.84, 7, .04, 20]]) {
-    box(w, .12, d, M.gold, x, FAME_Y + .06, z, f); box(w, .1, d, M.gold, x, FAME_Y + 6.6, z, f);
+    box(w, .12, d, M.gold, x + FX, FAME_Y + .06, z + FZ, f); box(w, .1, d, M.gold, x + FX, FAME_Y + 6.6, z + FZ, f);
   }
   // 붉은 카펫
-  box(31.6 - 17.2, .03, 2.4, M.carpet, (17.2 + 31.6) / 2, FAME_Y + .015, 7, f);
-  for (const dz of [-1.25, 1.25]) box(31.6 - 17.2, .035, .1, M.gold, (17.2 + 31.6) / 2, FAME_Y + .02, 7 + dz, f);
+  box(31.6 - 17.2, .03, 2.4, M.carpet, (17.2 + 31.6) / 2 + FX, FAME_Y + .015, 7 + FZ, f);
+  for (const dz of [-1.25, 1.25]) box(31.6 - 17.2, .035, .1, M.gold, (17.2 + 31.6) / 2 + FX, FAME_Y + .02, 7 + dz + FZ, f);
   const banner = textPanel(7, 1.1, (c, W, H) => {
     const grd = c.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#3a0d16'); grd.addColorStop(1, '#1d060b');
     c.fillStyle = grd; c.fillRect(0, 0, W, H);
@@ -1124,40 +1375,49 @@ function buildStairsAndFame() {
     c.font = `700 ${H * .38}px ${FONT_SERIF}`; c.fillText('불멸의 흑역사관', W / 2, H * .42);
     c.font = `400 ${H * .14}px ${FONT_SERIF}`; c.fillStyle = '#e9c9a0'; c.fillText('HALL OF IMMORTAL FAILURES · 공감으로 영생을 얻은 자들', W / 2, H * .76);
   });
-  banner.position.set(32.83, FAME_Y + 5.85, 7); banner.rotation.y = -Math.PI / 2; f.add(banner);
+  banner.position.set(32.83 + FX, FAME_Y + 5.85, 7 + FZ); banner.rotation.y = -Math.PI / 2; f.add(banner);
   FAME_SLOTS.forEach((sl, i) => {
     // 순위 숫자 받침대
-    box(1.0, sl.plinth, 1.5, i === 0 ? M.gold : mat(0x2a1a22), 32.35, FAME_Y + sl.plinth / 2, sl.z, f);
-    box(1.06, .06, 1.56, M.gold, 32.35, FAME_Y + sl.plinth, sl.z, f);
+    box(1.0, sl.plinth, 1.5, i === 0 ? M.gold : mat(0x2a1a22), 32.35 + FX, FAME_Y + sl.plinth / 2, sl.z, f);
+    box(1.06, .06, 1.56, M.gold, 32.35 + FX, FAME_Y + sl.plinth, sl.z, f);
     const num = textPanel(.8, .4, (c, W, H) => {
       c.fillStyle = i === 0 ? '#2a1a0a' : '#e8b84a'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.font = `700 ${H * .8}px ${FONT_SERIF}`; c.fillText(`${i + 1}위`, W / 2, H / 2);
     });
     num.material.userData.own = true;
-    num.position.set(31.84, FAME_Y + sl.plinth / 2, sl.z); num.rotation.y = -Math.PI / 2; f.add(num);
-    addCollider(staticColliders, 32.35, sl.z, 1.06, 1.56);
+    num.position.set(31.84 + FX, FAME_Y + sl.plinth / 2, sl.z); num.rotation.y = -Math.PI / 2; f.add(num);
+    addCollider(staticColliders, 32.35 + FX, sl.z, 1.06, 1.56);
     // 빈 자리 (공석)
     const e = makeEmptyFrame('gold', '공석', '공감 1개면 바로 입성');
     e.position.set(sl.x, sl.y, sl.z); e.rotation.y = sl.rotY; e.scale.setScalar(sl.s); e.userData.keep = true; f.add(e);
     fameEmpty.push(e);
     // 스포트라이트 빛기둥 (가짜 볼륨 조명)
-    const beam = mesh(geo('cone', i === 0 ? 1.6 : 1.3, 7, 12, 1, true), M.beam, 31.9, FAME_Y + 3.5, sl.z, f);
+    const beam = mesh(geo('cone', i === 0 ? 1.6 : 1.3, 7, 12, 1, true), M.beam, 31.9 + FX, FAME_Y + 3.5, sl.z, f);
     beam.userData.phase = i;
     beams.push(beam);
   });
   for (const z of [5.4, 8.6]) for (let x = 20; x < 26; x += 2) {
-    box(.08, .9, .08, M.gold, x, FAME_Y + .45, z, f);
-    mesh(geo('sphere', .07, 6, 4), M.gold, x, FAME_Y + .95, z, f);
-    if (x + 2 < 26) box(2, .05, .05, M.carpet, x + 1, FAME_Y + .8, z, f);
+    box(.08, .9, .08, M.gold, x + FX, FAME_Y + .45, z + FZ, f);
+    mesh(geo('sphere', .07, 6, 4), M.gold, x + FX, FAME_Y + .95, z + FZ, f);
+    if (x + 2 < 26) box(2, .05, .05, M.carpet, x + 1 + FX, FAME_Y + .8, z + FZ, f);
   }
-  for (const z of [5.4, 8.6]) addCollider(staticColliders, 23, z, 6, .15);
-  crookedFrame(f, '명예의 전당 입성 조건', '공감 많이 받기 (그게 다임)', 17.2, FAME_Y + 2.4, 13, Math.PI / 2, 1.4, 1);
-  crookedFrame(f, '여기까지 온 당신도', '사실 대단한 겁니다', 17.2, FAME_Y + 2.4, 1, Math.PI / 2, 1.4, 1);
+  for (const z of [5.4, 8.6]) addCollider(staticColliders, 23 + FX, z + FZ, 6, .15);
+  crookedFrame(f, '명예의 전당 입성 조건', '공감 많이 받기 (그게 다임)', 17.2 + FX, FAME_Y + 2.4, 13 + FZ, Math.PI / 2, 1.4, 1);
+  crookedFrame(f, '여기까지 온 당신도', '사실 대단한 겁니다', 17.2 + FX, FAME_Y + 2.4, 1 + FZ, Math.PI / 2, 1.4, 1);
   fameSpot = new THREE.SpotLight(0xffc24a, 120, 20, .78, .45, 1);   // 전당: 기존 스포트라이트를 더 강한 금빛으로
-  fameSpot.position.set(28.5, FAME_Y + 6.8, 7); fameSpot.target.position.set(32.8, FAME_Y + 2.5, 7);
-  const warm = new THREE.PointLight(0xff9a7a, 12, 18, 1); warm.position.set(21, FAME_Y + 5, 7);
+  fameSpot.position.set(28.5 + FX, FAME_Y + 6.8, 7 + FZ); fameSpot.target.position.set(32.8 + FX, FAME_Y + 2.5, 7 + FZ);
+  const warm = new THREE.PointLight(0xff9a7a, 12, 18, 1); warm.position.set(21 + FX, FAME_Y + 5, 7 + FZ);
   fameSpot.castShadow = true; fameSpot.shadow.mapSize.set(1024, 1024);
   f.add(fameSpot, fameSpot.target, warm);
+}
+// 난간 높이 기준선: 디딤판 앞 모서리를 잇는 선 (평지·층계참은 수평)
+function stairRailFloor(x) {
+  const S = STAIR;
+  if (x <= S.start) return 0;
+  if (x <= S.mid) return (x - S.start) / S.run * S.h;
+  if (x <= S.start2) return S.n * S.h;
+  if (x <= S.end) return S.n * S.h + (x - S.start2) / S.run * S.h;
+  return S.rise;
 }
 function setFameOccupancy(n) { fameEmpty.forEach((e, i) => e.visible = i >= n); }
 
@@ -1193,43 +1453,43 @@ function wallRun(zone, prefix, side, fixed, list, { y = 1.85, view = 1.9, s = 1 
   }
 }
 {
-  const HALL_Z = [-2.6, -5, -7.4, -9.8, -12.2, -14.6, -17], big = { y: 2.1, view: 2.6 };
+  // v5(회랑 순환형): 방마다 예전과 같은 접두어·개수 이상으로 다시 배치 → 예전 slot_id(hall-01 … unfin-17)가 모두 그대로 존재.
+  //  순서는 추천 관람 동선 순. 새로 늘어난 자리는 뒤에 붙는다 (hall-23·24, regret-24~28, unfin-18).
+  const big = { y: 2.1, view: 2.6 };
   wallRun('lobby', 'lobby', 's', 14, [-6.5, -4, 4, 6.5], big);
-  wallRun('hall', 'hall', 'w', -11, HALL_Z, big);
-  wallRun('hall', 'hall', 'e', 11, HALL_Z, big);
-  wallRun('hall', 'hall', 'n', -24, [-9, -1.3, 1.3, 9], big);
-  wallRun('hall', 'hall', 's', 0, [-9, -6.2, 6.2, 9], big);
-  const REG_Z = [-16.6, -14.2, -11.8, -9.4, -7, -4.6, -2.2, .2];
-  wallRun('regret', 'regret', 'n', -22, [-12.8, -15.2, -17.6, -21.5]);
-  wallRun('regret', 'regret', 's', -19, [-12.8, -15.2, -17.6]);
-  wallRun('regret', 'regret', 'w', -23, REG_Z);
-  wallRun('regret', 'regret', 'e', -20, REG_Z);
-  wallRun('morgue', 'cry', 'w', -23, [4.4, 7, 9.6], { view: 2.4 });
-  wallRun('morgue', 'cry', 's', 12, [-20, -16.5, -13], { view: 2.4 });
-  wallRun('morgue', 'cry', 'n', 2, [-16.5, -13], { view: 2.4 });
-  wallRun('lazy', 'lazy', 'n', -32, [-7, -4.5, -2]);
-  wallRun('lazy', 'lazy', 'w', -9, [-29.8, -27]);
-  wallRun('lazy', 'lazy', 'e', 0, [-25.4]);
-  wallRun('lazy', 'lazy', 's', -24, [-8, -1.5]);
-  wallRun('dead', 'dead', 'n', -32, [2, 4.5, 7]);
-  wallRun('dead', 'dead', 'e', 9, [-25.6]);
-  wallRun('dead', 'dead', 'w', 0, [-31, -25.4]);
-  wallRun('dead', 'dead', 's', -24, [1.5, 7.8]);
-  const UN_Z = [-22.6, -25, -27.4];
-  wallRun('unfin', 'unfin', 'n', -21, [13, 15.6], { y: 1.75 });
-  wallRun('unfin', 'unfin', 's', -18, [13, 15.6], { y: 1.75 });
-  wallRun('unfin', 'unfin', 'e', 21, UN_Z, { y: 1.75 });
-  wallRun('unfin', 'unfin', 'w', 18, UN_Z, { y: 1.75 });
-  wallRun('unfin', 'unfin', 'n', -32, [10.8, 13.2, 15.6, 18], { y: 1.75 });
-  wallRun('unfin', 'unfin', 's', -29, [10.8, 13.2, 15.6], { y: 1.75 });
+  // 중앙홀(안뜰) 안쪽 네 벽
+  wallRun('hall', 'hall', 's', -6, [-11.5, -8.5, -5.8, 5.8, 8.5, 11.5], big);
+  wallRun('hall', 'hall', 'w', -14, [-9, -12, -15, -25, -28, -31], big);
+  wallRun('hall', 'hall', 'n', -34, [-11.5, -8.5, -5.8, 5.8, 8.5, 11.5], big);
+  wallRun('hall', 'hall', 'e', 14, [-9, -12, -15, -25, -28, -31], big);
+  // 후회의 회랑: 서쪽 회랑 바깥벽 → 안뜰 벽 바깥면 → 북쪽 회랑 안뜰 쪽 → 북쪽 바깥벽
+  wallRun('regret', 'regret', 'w', -20, [-8.5, -11, -13.5, -16, -24.5, -27, -29.5, -32, -34.5, -37]);
+  wallRun('regret', 'regret', 'e', -14, [-8.5, -11, -13.5, -16, -24.5, -27, -29.5, -32]);
+  wallRun('regret', 'regret', 's', -34, [-11.5, -8.5, -5.8, 5.8, 8.5, 11.5]);
+  wallRun('regret', 'regret', 'n', -40, [-12, -3.5, 3.5, 12]);
+  // 울음방
+  wallRun('morgue', 'cry', 'n', -28, [-31, -28, -25], { view: 2.4 });
+  wallRun('morgue', 'cry', 's', -12, [-31, -28, -25], { view: 2.4 });
+  wallRun('morgue', 'cry', 'w', -34, [-14.5, -25.5], { view: 2.4 });
+  // 귀찮음의 방 · 마감의 방
+  wallRun('lazy', 'lazy', 'n', -52, [-13, -10, -7, -4]);
+  wallRun('lazy', 'lazy', 'w', -16, [-49, -46, -43]);
+  wallRun('lazy', 'lazy', 's', -40, [-13.5]);
+  wallRun('dead', 'dead', 'n', -52, [4, 7, 10, 13]);
+  wallRun('dead', 'dead', 'e', 16, [-49, -46, -43]);
+  wallRun('dead', 'dead', 's', -40, [13.5]);
+  // 미완성 갤러리 (낮은 천장이라 조금 낮게)
+  wallRun('unfin', 'unfin', 'e', 20, [-8.5, -11, -13.5, -16, -26.5, -29, -31.5, -34, -36.5], { y: 1.75 });
+  wallRun('unfin', 'unfin', 'w', 14, [-8.5, -11, -13.5, -16, -24.5, -27, -29.5, -32], { y: 1.75 });
+  wallRun('unfin', 'unfin', 'n', -40, [17], { y: 1.75 });
 }
 const STATIC_SLOT_COUNT = SLOTS.length;
 // 별관 슬롯 k: 북쪽/남쪽 벽을 번갈아 2.2m 간격 (결정적이라 모든 방문자 화면에서 같은 자리)
 function annexSlot(k) {
   const id = 'annex-' + String(k + 1).padStart(3, '0');
   if (SLOT.has(id)) return SLOT.get(id);
-  const north = k % 2 === 0, x = -24.6 - Math.floor(k / 2) * 2.2;
-  const sl = { id, prefix: 'annex', zone: 'annex', y: 1.85, s: 1, view: 1.9, x, z: north ? -22 + WALL_T / 2 + .01 : -19 - WALL_T / 2 - .01, rotY: north ? 0 : Math.PI };
+  const north = k % 2 === 0, x = -35.6 - Math.floor(k / 2) * 2.2;
+  const sl = { id, prefix: 'annex', zone: 'annex', y: 1.85, s: 1, view: 1.9, x, z: north ? -22 + WALL_T / 2 + .01 : -18 - WALL_T / 2 - .01, rotY: north ? 0 : Math.PI };
   SLOT.set(id, sl);
   return sl;
 }
@@ -1751,7 +2011,7 @@ function layoutAll({ animate = new Set(), initial = false } = {}) {
     else unplaced.push(e);
   }
   for (const e of unplaced) {
-    const home = SLOT.get(e.slotId) || SLOT.get(e.homeSlot) || { x: 0, z: -12, zone: 'hall' };
+    const home = SLOT.get(e.slotId) || SLOT.get(e.homeSlot) || { x: 0, z: -15, zone: 'hall' };
     const sl = nearestFreeSlot(home);
     if (!sl) continue;
     occupiedSlots.set(sl.id, e);
@@ -1823,7 +2083,7 @@ const CONFETTI_N = isTouch ? 90 : 170;
 const confetti = new THREE.InstancedMesh(geo('plane', .09, .06), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }), CONFETTI_N);
 confetti.frustumCulled = false;
 const cf = Array.from({ length: CONFETTI_N }, () => ({
-  x: rand(18, 32), y: rand(FAME_Y, FAME_Y + 7), z: rand(-2, 16), vy: rand(.35, .8), sp: rand(1, 4), ph: rand(0, 6), boost: 0,
+  x: rand(18 + FX, 32 + FX), y: rand(FAME_Y, FAME_Y + 7), z: rand(-2 + FZ, 16 + FZ), vy: rand(.35, .8), sp: rand(1, 4), ph: rand(0, 6), boost: 0,
 }));
 {
   const cols = [0xffd24a, 0xff4d5e, 0xffffff, 0xff9ad5, 0x6fe3ff, 0x9dff7a].map(c => new THREE.Color(c));
@@ -1837,7 +2097,7 @@ function updateConfetti(dt, t) {
     p.y -= (p.vy + p.boost) * dt;
     p.boost *= .97;
     p.x += Math.sin(t * .8 + p.ph) * dt * .3;
-    if (p.y < FAME_Y + .02) { p.y = FAME_Y + 6.9; p.x = rand(18, 32); p.z = rand(-2, 16); }
+    if (p.y < FAME_Y + .02) { p.y = FAME_Y + 6.9; p.x = rand(18 + FX, 32 + FX); p.z = rand(-2 + FZ, 16 + FZ); }
     _e.set(t * p.sp + p.ph, t * p.sp * .7, p.ph);
     _m4.compose(_p.set(p.x, p.y, p.z), _q.setFromEuler(_e), _s);
     confetti.setMatrixAt(i, _m4);
@@ -1878,14 +2138,15 @@ class LightPool {
 // [구역, x, y, z, 색, 세기, 거리]
 const ZONE_LIGHTS = [
   ['lobby', 0, 4.3, 3.5, 0xe8ecff, 14, 16], ['lobby', 0, 4.3, 10.5, 0xe8ecff, 14, 16],
-  ['hall', -5, 6, -6, 0xeef2ff, 18, 20], ['hall', 5, 6, -6, 0xeef2ff, 18, 20], ['hall', -5, 6, -18, 0xeef2ff, 18, 20], ['hall', 5, 6, -18, 0xeef2ff, 18, 20],
-  ['regret', -15.5, 3.5, -20.5, 0xffd9a8, 8, 10], ['regret', -21.5, 3.5, -12, 0xffd9a8, 8, 10], ['regret', -21.5, 3.5, -2, 0xffd9a8, 8, 10],
-  ['morgue', -16, 3.5, 7, 0xa9b8ff, 10, 14],
-  ['lazy', -4.5, 2.8, -28, 0x8fa0d8, 5, 9],
-  ['dead', 4.5, 3.2, -28, 0xff5040, 10, 10],
-  ['unfin', 14.5, 2.7, -19.5, 0xffd0a0, 7, 9], ['unfin', 19.5, 2.7, -25, 0xffd0a0, 7, 9], ['unfin', 13.5, 2.7, -30.5, 0xffd0a0, 7, 9],
-  ['stairs', 13, 6.5, 7, 0xffd9a0, 8, 12],
-  ['annex', -26, 3.5, -20.5, 0xffd9a8, 7, 10],
+  ['hall', -7, 6, -13, 0xeef2ff, 18, 20], ['hall', 7, 6, -13, 0xeef2ff, 18, 20], ['hall', -7, 6, -27, 0xeef2ff, 18, 20], ['hall', 7, 6, -27, 0xeef2ff, 18, 20],
+  ['hall', -12, 4.3, -3, 0xe8ecff, 10, 12], ['hall', 12, 4.3, -3, 0xe8ecff, 10, 12],
+  ['regret', -17, 4.3, -12, 0xffd9a8, 8, 10], ['regret', -17, 4.3, -26, 0xffd9a8, 8, 10], ['regret', -12, 4.3, -37, 0xffd9a8, 8, 10], ['regret', 0, 4.3, -37, 0xffd9a8, 8, 10], ['regret', 10, 4.3, -37, 0xffd9a8, 8, 10],
+  ['morgue', -27, 3.5, -20, 0xa9b8ff, 10, 14],
+  ['lazy', -8, 2.8, -46.5, 0x8fa0d8, 5, 9],
+  ['dead', 8, 3.2, -46, 0xff5040, 10, 10],
+  ['unfin', 17, 2.7, -12, 0xffd0a0, 7, 9], ['unfin', 17, 2.7, -24, 0xffd0a0, 7, 9], ['unfin', 17, 2.7, -35, 0xffd0a0, 7, 9],
+  ['stairs', 22.5, 3.2, -22, 0xffd9a0, 8, 10], ['stairs', 27.5, 5.6, -22, 0xffd9a0, 8, 10], ['stairs', 31, 6.6, -22, 0xffd9a0, 7, 9],
+  ['annex', -36, 3.5, -20, 0xffd9a8, 7, 10],
 ].map(([zone, x, y, z, color, i, d]) => ({ zone, x, y, z, color, i, d }));
 const zonePool = new LightPool(() => new THREE.PointLight(0xffffff, 0, 10, 1), isTouch ? 3 : 4);
 
@@ -2136,6 +2397,20 @@ canvasEl.addEventListener('touchend', endTouch);
 canvasEl.addEventListener('touchcancel', endTouch);
 
 const _fwd = new THREE.Vector3(), _right = new THREE.Vector3();
+// 계단 상호작용: 한 칸 오르내릴 때마다 발소리 + 살짝 내려앉는 시점 + 진행 표시(n/24)와 챌판 문구, 꼭대기 도착 축하
+let stairLast = -1, stairDone = false, stairDip = 0;
+function updateStairs(dt) {
+  if (stairDip > 0) { camera.position.y -= stairDip; stairDip = Math.max(0, stairDip - dt * .35); }
+  const on = player.x > STAIR.x0 && player.x < STAIR.x1 && player.z > STAIR.z0 && player.z < STAIR.z1;
+  if (!on) { if (stairLast >= 0) { stairLast = -1; setHint(defaultHint()); } return; }
+  const i = stairIndex(player.x);
+  if (i === stairLast) return;
+  const up = i > stairLast;
+  if (stairLast >= 0) { sfx.step(i, up); if (!calm) stairDip = .035; }
+  stairLast = i;
+  setHint(i === 0 ? `계단 0/${STAIR.total} · 전당까지 ${STAIR.total}칸` : i === STAIR.total ? `${STAIR.total}/${STAIR.total} · 계단만은 성공했습니다!` : `계단 ${i}/${STAIR.total} · ${STAIR_WORDS[i - 1]}`);
+  if (i === STAIR.total && up && !stairDone) { stairDone = true; toast(`계단 ${STAIR.total}칸 완주! 계단만은 실패하지 않으셨군요.`, 3600); }
+}
 function updatePlayer(dt) {
   let ix = 0, iz = 0;
   if (!player.frozen && !uiOpen) {
@@ -3068,6 +3343,13 @@ const sfx = (() => {
       note({ f: 150, f2: 55, dur: .18, vol: .28 * k + .0002 });
       note({ type: 'triangle', f: 520, f2: 300, t: .005, dur: .05, vol: .07 * k + .0002 });
     },
+    // 계단 한 칸: 오를수록 조금씩 높아지는 발소리 (내려가면 낮게)
+    step(i, up) {
+      if (!ok()) return;
+      const f = 140 + i * 9;
+      note({ type: 'triangle', f: up ? f : f * .85, f2: f * .7, dur: .07, vol: .07, lp: 1800 });
+      note({ f: 95, f2: 55, dur: .09, vol: .13 });
+    },
     // 관장 웅얼웅얼
     mumble(len) {
       if (!ok()) return;
@@ -3226,7 +3508,7 @@ function linePool(kind) {
 // ================================================================
 const SKIN = mat(0xf1c9a5), HAIR = mat(0x2a2030);
 const NPC_TARGET ={ npc: true, id: '__npc', title: '관장' };
-const STATIONS = { lobby: [0, 6.55], hall: [3.2, -8.2], regret: [-20.6, -8.2], morgue: [-11.2, 10.7], lazy: [-1.8, -30.2], dead: [7.3, -26.6], unfin: [20.5, -23.8], fame: [19.6, 3.4] };
+const STATIONS = { lobby: [0, 6.55], hall: [3.6, -15.2], regret: [-17, -31.5], morgue: [-23.2, -25.6], lazy: [-3, -49.6], dead: [2.6, -49], unfin: [17, -27.5], fame: [19.6 + FX, 3.4 + FZ] };
 const npc = { g: null, head: null, torso: null, el: null, zone: 'lobby', speakUntil: 0, lastNear: 0, lastIdle: 0, nextLurk: Infinity, recent: [], yaw: 0 };
 const puffs = [];
 function buildDirector() {
@@ -3434,7 +3716,19 @@ overlays.push({ isOpen: () => !$('#settings').hidden, close: () => { $('#setting
 $('#btnSettings').addEventListener('click', () => { $('#settings').hidden = !$('#settings').hidden; if (!$('#settings').hidden) unlockPointer(); syncBackBtn(); });
 $('#bright').addEventListener('input', e => setBrightness(e.target.value));
 $('#calm').checked = calm;
-$('#calm').addEventListener('change', e => { calm = e.target.checked; LS.set('fm_calm', calm); });
+document.body.classList.toggle('calm', calm);
+$('#calm').addEventListener('change', e => { calm = e.target.checked; LS.set('fm_calm', calm); document.body.classList.toggle('calm', calm); });
+// 버튼 클릭 물결 (누른 위치에서 퍼짐)
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('button');
+  if (!b || b.disabled || calm) return;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+  const w = document.createElement('span');
+  w.className = 'ripple';
+  w.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(w);
+  setTimeout(() => w.remove(), 600);
+});
 setBrightness(LS.get('fm_brightness', 1));
 $('#btnMap').addEventListener('click', () => setMapCollapsed(false));
 
@@ -3466,7 +3760,7 @@ function tick() {
   const now = performance.now();
   if (started) {
     if (camTween) updateCamTween(dt);
-    else updatePlayer(dt);
+    else { updatePlayer(dt); updateStairs(dt); }
     updateZone();
     updateHover(now);
   }
