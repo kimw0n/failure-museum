@@ -553,8 +553,19 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0d0b1e);
 scene.fog = new THREE.Fog(0x0d0b1e, 16, 46);
 
-const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 90);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 90);   // near 0.1: 깊이 정밀도 2배 (먼 곳 z-fighting 감소)
 camera.rotation.order = 'YXZ';
+
+// 그래픽 컨텍스트를 잃으면(모바일 백그라운드, 드라이버 재시작) 검은 화면 대신 안내하고, 복구되면 새로고침
+renderer.domElement.addEventListener('webglcontextlost', e => {
+  e.preventDefault();
+  renderer.setAnimationLoop(null);
+  const el = $('#loading');
+  el.classList.remove('done'); delete el.dataset.failed;
+  el.querySelector('p').textContent = '그래픽이 잠시 끊겼어요. 다시 여는 중…';
+  setTimeout(() => { if (!el.classList.contains('done')) window.__fmBootFail && window.__fmBootFail(new Error('WebGL 컨텍스트 손실')); }, 5000);
+});
+renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
 
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -790,8 +801,9 @@ function wallLine(parent, axis, fixed, from, to, height, m, doors = [], y0 = 0, 
   for (const [a, b] of doors) {
     if (height - doorH > .01) segment(a, b, y0 + doorH, height - doorH, false);
     const t = WALL_T + .12, jw = .14;   // 문틀: 양옆 기둥 + 위 가로대 (개구부 바깥쪽에 붙임)
-    piece(M.doorFrame, a - jw, a, y0, doorH, t);
-    piece(M.doorFrame, b, b + jw, y0, doorH, t);
+    // 문틀 안쪽 면을 벽 끝면에서 1.2cm 개구부 쪽으로 내밀어, 같은 평면에서 벽색과 문틀색이 깜빡이지 않게 (z-fighting)
+    piece(M.doorFrame, a - jw, a + .012, y0, doorH, t);
+    piece(M.doorFrame, b - .012, b + jw, y0, doorH, t);
     piece(M.doorFrame, a - jw, b + jw, y0 + doorH - .02, .16, t);
   }
   function piece(m2, a, b, yb, h, t) {
@@ -1052,6 +1064,7 @@ function buildHall() {
   trophySpot = new THREE.SpotLight(0xfff0d0, 60, 14, .42, .55, 1);
   trophySpot.position.set(0, 6.8, -15.4); trophySpot.target.position.set(0, 2.6, -20);
   trophySpot.castShadow = true; trophySpot.shadow.mapSize.set(1024, 1024);
+  trophySpot.shadow.bias = -.0004; trophySpot.shadow.normalBias = .03;   // 그림자 줄무늬(shadow acne) 방지
   g.add(trophySpot, trophySpot.target);
 
   // 입구홀: 로비 ↔ 안뜰, 양 끝은 벽 없이 서쪽 회랑 / 동쪽 갤러리로 이어짐
@@ -1275,6 +1288,7 @@ function ensureAnnex(len) {
   for (let x = -35.5; x > x0 + .5; x -= 3.4) tube(annexGroup, x, 3.92, -20, 1.4, 0, M.tubeWarm);
   colliderTarget = staticColliders; colliderTag = null;
   instanceize(annexGroup);
+  wallMeshes = null;   // 관장 시야 검사용 벽 목록 다시 모으기
   mmDirty = true;
 }
 
@@ -1413,6 +1427,7 @@ function buildStairsAndFame() {
   fameSpot.position.set(28.5 + FX, FAME_Y + 6.8, 7 + FZ); fameSpot.target.position.set(32.8 + FX, FAME_Y + 2.5, 7 + FZ);
   const warm = new THREE.PointLight(0xff9a7a, 12, 18, 1); warm.position.set(21 + FX, FAME_Y + 5, 7 + FZ);
   fameSpot.castShadow = true; fameSpot.shadow.mapSize.set(1024, 1024);
+  fameSpot.shadow.bias = -.0004; fameSpot.shadow.normalBias = .03;
   f.add(fameSpot, fameSpot.target, warm);
 }
 // 난간 높이 기준선: 디딤판 앞 모서리를 잇는 선 (평지·층계참은 수평)
@@ -3604,6 +3619,20 @@ function onZoneChange(zone) {
   setTimeout(() => { if (currentZone === zone) say(zone, { force: zone === 'fame' }); }, 450);
 }
 const _hp = new THREE.Vector3();
+// 관장 머리와 카메라 사이를 벽이 가리는지 (0.2초마다 레이캐스트). 가리면 말풍선 대신 하단 자막
+let wallMeshes = null, npcSeen = true, npcSeenAt = 0;
+const _npcRay = new THREE.Raycaster(), _npcDir = new THREE.Vector3(), _npcHead = new THREE.Vector3();
+function npcInSight(now) {
+  if (now - npcSeenAt < 200) return npcSeen;
+  npcSeenAt = now;
+  if (!wallMeshes) { wallMeshes = []; world.traverse(o => { if (o.isMesh && o.userData.wall) wallMeshes.push(o); }); }
+  _npcHead.set(npc.g.position.x, npc.g.position.y + 1.7, npc.g.position.z);
+  _npcDir.subVectors(_npcHead, camera.position);
+  const len = _npcDir.length();
+  _npcRay.set(camera.position, _npcDir.normalize()); _npcRay.far = Math.max(0, len - .3);
+  npcSeen = _npcRay.intersectObjects(wallMeshes.filter(m => m.parent && m.parent.visible), false).length === 0;
+  return npcSeen;
+}
 function updateDirector(dt, now) {
   if (!npc.g) return;
   const dx = player.x - npc.g.position.x, dz = player.z - npc.g.position.z, dist = Math.hypot(dx, dz);
@@ -3619,7 +3648,7 @@ function updateDirector(dt, now) {
   // 말풍선은 가까우면 3D로, 멀거나 화면 밖이면 하단 자막으로
   _hp.set(npc.g.position.x, npc.g.position.y + 2.2, npc.g.position.z).project(camera);
   const onScreen = _hp.z < 1 && Math.abs(_hp.x) < .95 && Math.abs(_hp.y) < .95;
-  const near = dist < 10 && onScreen;
+  const near = dist < 10 && onScreen && npcInSight(now);
   npc.el.hidden = !(speaking && near);
   $('#subtitle').classList.toggle('on', speaking && !near);
   if (!started || uiOpen || camTween) return;
@@ -3796,6 +3825,7 @@ let visitorNo = 0, initialLoaded = false;
 async function boot() {
   await ensureFonts(document.querySelector('script[type=module]').textContent);
   buildWorld();
+  applyCulling(currentZone);   // 시작 구역(로비)에서 보이는 구역만 그리기 — 예전엔 첫 이동 전까지 건물 전체를 그렸음
   buildDirector();
   // 모드 표시: 로컬 모드면 항상 경고 배너 (서버 장애는 첫 로딩 결과를 보고 setStatus가 배너로 알림)
   Net.status = ''; setStatus(CONFIGURED ? 'polling' : 'local');
@@ -3827,6 +3857,7 @@ async function boot() {
 window.FM = {
   player, tp(x, z, yaw = 0, pitch = 0) { player.x = x; player.z = z; player.lastMove = performance.now(); setLook(yaw, pitch); },
   get exhibits() { return exhibits; }, get status() { return Net.status; }, get net() { return Net; },
+  get scene() { return scene; }, get renderer() { return renderer; }, get camera() { return camera; },
   get stats() { return { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, textures: renderer.info.memory.textures, pixelRatio, fps: Math.round(fpsNow), frames: frames.size, loaded: [...frames.values()].filter(f => f.loaded).length, photos: [...frames.values()].filter(f => f.photo).length }; },
   open(id) { openDetail(exIndex.get(id)); }, empathize(id) { return doEmpathy(exIndex.get(id)); },
   blocked: (x, z, r = player.radius) => blocked(x, z, r), zoneAt: (x, z) => zoneAt(x, z), floorAt: (x, z) => floorAt(x, z),
