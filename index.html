@@ -1121,8 +1121,8 @@ function buildRegret() {
   wallLine(g, 'z', -20, -40, -6, RING_H, W, [[-22, -18]]);                 // 바깥 서쪽 벽 (울음방 문)
   wallLine(g, 'x', -40, -20, 14, RING_H, W, [[-9.5, -6.5], [6.5, 9.5]]);    // 바깥 북쪽 벽 (귀찮음·마감 문)
   // 입구홀에서 들어오는 머릿보 + 미완성 갤러리로 넘어가는 천장 단차 가림벽
-  box(6, .5, .4, M.pillarDark, -17, RING_H - .25, -6, g);
-  hangSign(g, '후회의 회랑 — 돌아보지 마세요', -17, 4.25, -5.78, Math.PI, 3.6, .4, { size: .42 });
+  box(6, .7, .4, M.pillarDark, -17, RING_H - .35, -6, g);
+  hangSign(g, '후회의 회랑 — 돌아보지 마세요', -17, RING_H - .36, -5.78, 0, 3.6, .4, { size: .42 });   // 머릿보 남쪽 면: 입구홀에서 들어올 때 보임
   box(WALL_T, RING_H - UNFIN_H, 6, W, 13.84, (RING_H + UNFIN_H) / 2, -37, g);
   hangSign(g, '미완성 갤러리 →', 13.83, 4.1, -37, -Math.PI / 2, 2.6, .4);
   // 안내선 (코너에서 끊어 겹치지 않게)
@@ -1145,7 +1145,7 @@ function buildMorgue() {
   room(g, { x0: -34, x1: -20, z0: -28, z1: -12, h: 4, wall: M.wallDeep, floor: FLOOR.carpetCry, doors: { e: false, w: [[-22, -18]] } });
   hangSign(g, '울음방 — 방금 돌아가신 계획들이 쉬는 곳', -27, 3.4, -27.83, 0, 4.6, .46, { size: .42 });
   hangSign(g, '여기서 우시면 됩니다 (휴지 비치)', -27, 3.35, -12.17, Math.PI, 3.4, .4, { size: .44, border: '#8a8aa0' });
-  hangSign(g, '별관 →', -33.83, 3.3, -20, Math.PI / 2, 1.6, .4);
+  hangSign(g, '별관', -33.83, 3.3, -20, Math.PI / 2, 1.6, .4);
   for (const xc of [-31, -28, -25]) for (const dx of [-.78, .78]) {   // 조화 (흰 국화 + 노란 국화) + 초 — 북쪽 벽 액자 양옆
     const f = new THREE.Group(); f.position.set(xc + dx, 0, -27.45); g.add(f);
     box(.28, .5, .28, M.black, 0, .25, 0, f);
@@ -1176,7 +1176,7 @@ function wreath(parent, x, z) {
     [...'謹弔'].forEach((ch, i) => c.fillText(ch, W / 2, H * (.3 + i * .35)));
   }, 200);
   rib.material.userData.own = true;
-  rib.position.set(0, 1.4, .06); g.add(rib);
+  rib.position.set(0, .74, .06); g.add(rib);   // 꽃 고리(아래 끝 1.2m) 밑으로 늘어뜨림
   addCollider(staticColliders, x, z, .5, 1);
 }
 
@@ -1211,7 +1211,7 @@ const clockHands = [];
 function buildDead() {
   const g = zoneGroup('dead');
   room(g, { x0: 0, x1: 16, z0: -52, z1: -40, h: 3.5, wall: M.wallDead, floor: FLOOR.carpetDead, doors: { s: false, w: false } });
-  hangSign(g, '마감의 방 — 모든 시계는 5분 빠릅니다', 12, 3.1, -40.17, Math.PI, 3.6, .36, { size: .44, bg: '#1a0808', border: '#ff5a4a' });
+  hangSign(g, '마감의 방 — 모든 시계는 5분 빠릅니다', 8, 3.31, -40.17, Math.PI, 3.6, .32, { size: .44, bg: '#1a0808', border: '#ff5a4a' });
   for (const [x, y, z, rotY, r, fast] of [
     [5.5, 3.02, -51.84, 0, .22, false], [8.5, 3.02, -51.84, 0, .2, true], [11.5, 3.02, -51.84, 0, .24, true],
     [15.84, 3.0, -47.5, -Math.PI / 2, .22, true], [15.84, 3.0, -44.5, -Math.PI / 2, .18, false],
@@ -1244,7 +1244,8 @@ function buildUnfin() {
   slab(g, 14, 20, -40, -6, UNFIN_H, M.ceil, false);
   wallLine(g, 'z', 20, -40, -6, UNFIN_H, W, [[-24, -20]]);     // 바깥 동쪽 벽 (전당 계단 문)
   wallLine(g, 'x', -40, 14, 20, 3.5, W);                       // 바깥 북쪽 벽 (모서리) — 마감의 방 천장(3.5m)까지 막도록
-  hangSign(g, '미완성 갤러리 — 끝까지 가 본 사람이 없습니다', 17, 2.85, -6.22, Math.PI, 3.6, .34, { size: .4, border: '#b08a3a' });
+  box(6, .38, .3, M.pillarDark, 17, UNFIN_H - .2, -6, g);   // 입구홀 → 갤러리 머릿보 (천장 판과 면이 겹치지 않게 1cm 아래)
+  hangSign(g, '미완성 갤러리 — 끝까지 가 본 사람이 없습니다', 17, UNFIN_H - .2, -5.83, 0, 3.6, .34, { size: .4, border: '#b08a3a' });
   // 러그 (테두리 + 안쪽)
   slab(g, 15.4, 18.6, -38.6, -7.4, .006, FLOOR.rugEdge);
   slab(g, 15.5, 18.5, -38.5, -7.5, .01, FLOOR.rug);
@@ -1260,7 +1261,10 @@ function buildUnfin() {
   canvas.material.userData.own = true; canvas.position.set(0, 1.25, .04); e.add(canvas);
   addCollider(staticColliders, 19.1, -39.1, .8, .8);
   bench(g, 17, -30, Math.PI / 2, 1.4);
-  hangSign(g, '전당 → 계단 24칸', 19.83, 2.35, -26.6, -Math.PI / 2, 2.2, .36, { size: .44 });
+  // 전당 계단 돌출 간판: 문 남쪽 끝 벽에서 직각으로 (양면, 액자보다 높게)
+  box(1.64, .38, .04, M.pillarDark, 19.14, 2.7, -24.3, g);
+  hangSign(g, '전당 · 계단 24칸 →', 19.14, 2.7, -24.275, 0, 1.6, .34, { size: .44 });
+  hangSign(g, '← 전당 · 계단 24칸', 19.14, 2.7, -24.325, Math.PI, 1.6, .34, { size: .44 });
   for (let z = -9; z >= -37; z -= 4.6) tube(g, 17, UNFIN_H - .07, z, 1.2, Math.PI / 2, M.tubeWarm);
 }
 
